@@ -9,7 +9,7 @@ export default function App() {
   const isDrinkingWindow = location.pathname === '/drikkevindu'
   const isAddWine = location.pathname === '/legg-til'
   const isEmpty = location.pathname === '/tomme'
-  const isAuthPage = location.pathname === '/innlogging' || location.pathname === '/registrer'
+  const isAuthPage = location.pathname === '/innlogging'
 
   const handleLogout = () => {
     logout()
@@ -44,10 +44,7 @@ export default function App() {
                 </button>
               </>
             ) : (
-              <>
-                <Link to="/innlogging">Logg inn</Link>
-                <Link to="/registrer">Opprett konto</Link>
-              </>
+              <Link to="/innlogging">Logg inn</Link>
             )}
           </nav>
         </div>

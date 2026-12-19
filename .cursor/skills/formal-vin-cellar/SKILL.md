@@ -27,7 +27,7 @@ From the repo root, with `.venv` on `PATH` or invoked directly:
 .venv/bin/python .cursor/skills/formal-vin-cellar/check.py
 ```
 
-The script sets `DATABASE_URL` to a fresh temp sqlite file before it imports the app. It never opens `vin.db`.
+The script sets `DATABASE_URL` to a fresh temp sqlite file and `ADMIN_SECRET` to a random value before it imports the app. It never opens `vin.db`. It creates each user through `POST /api/drift/users`, because self-registration is gone, and mints the user's token with `create_access_token`. It skips `/api/auth/login`, whose limit of 5 attempts per 10 minutes would stop the run after the fifth user.
 
 Exit codes:
 
@@ -55,7 +55,7 @@ Do not weaken the expected total to make the check pass. Do not change product c
 
 ## Tell a modeling error from a bug
 
-A register or create failure that exits before the properties is a broken run. Fix the script's setup, not the expected numbers.
+A drift login, user create, or wine create failure that exits before the properties is a broken run. Fix the script's setup, not the expected numbers.
 
 `row_owner` fails only when `items` contains a name this user did not create. That matches a missing `user_id` filter on `base_stmt`.
 

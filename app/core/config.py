@@ -44,7 +44,8 @@ class CORSConfig:
         origins = [o.strip() for o in origins_str.split(",") if o.strip()]
         return cls(
             allowed_origins=origins,
-            allow_credentials=True,
+            # The SPA sends a bearer token, never cookies. The /drift cookie must stay same-origin.
+            allow_credentials=False,
             allow_methods=["*"],
             allow_headers=["*"],
         )

@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .api.endpoints.wines import router as wines_router
 from .api.endpoints.auth import router as auth_router
+from .api.endpoints.drift import admin_secret, drift_gate, router as drift_router
 from .core.config import Settings
 from .core.logging import setup_logging, get_logger
 from .database import check_database_connection
@@ -34,6 +35,8 @@ async def lifespan(app: FastAPI):
     logger.info("Starting VIN API application...")
     logger.info(f"Environment: {settings.environment}")
     logger.info(f"Debug mode: {settings.debug}")
+    if not admin_secret():
+        logger.warning("ADMIN_SECRET is not set; /drift is disabled")
 
     try:
         ensure_schema()
@@ -73,6 +76,7 @@ app.add_middleware(
     allow_methods=settings.cors.allow_methods,
     allow_headers=settings.cors.allow_headers,
 )
+app.middleware("http")(drift_gate)
 
 # Root endpoint
 @app.get("/")
@@ -108,3 +112,4 @@ async def health():
 # Include routers
 app.include_router(auth_router)
 app.include_router(wines_router)
+app.include_router(drift_router)

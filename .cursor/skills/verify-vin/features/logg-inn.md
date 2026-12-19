@@ -6,6 +6,7 @@ A person opens Vin, enters a bruker-ID and a password, and lands in their own co
 
 - `login-form` signs in from `/innlogging` and shows the collection.
 - `login-bad-password` stays on the form and shows an error.
+- `no-self-signup` shows no way to create an account.
 
 ## How to get to it (user POV)
 
@@ -22,6 +23,8 @@ Preconditions:
 - **Form entry.** Open `$UI_BASE/innlogging`. The heading is `Logg inn`.
 - **Sign in.** Fill `Bruker-ID` with `vin-verify` and `Passord` with `VerifyVin1`. Choose the button `Logg inn`. The next screen shows the heading `Vin` and the link `Samling`.
 - **Bad password.** Open `/innlogging` again after `Logg ut`. Fill `Bruker-ID` with `vin-verify` and `Passord` with `feil-passord`. Choose `Logg inn`. The heading stays `Logg inn` and an error is visible.
+- **No sign-up.** Signed out, `/innlogging` has no link named `Opprett konto`. The text below the form reads `Ny her? Spør den som drifter Vin om en konto.` Open `$UI_BASE/registrer`. The heading is `Fant ikke siden` and the URL stays `/registrer`.
+- **Too many attempts.** The sixth login from one IP inside 10 minutes shows `For mange innloggingsforsøk. Prøv igjen senere.` Seed already used one attempt.
 - **Proof.** Save an ARIA snapshot and a screenshot of the signed-in collection to `$EVIDENCE_DIR/logg-inn/`.
 
 ## Gotchas
