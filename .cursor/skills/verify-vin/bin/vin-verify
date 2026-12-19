@@ -92,10 +92,13 @@ cmd_launch() {
   [[ -x "$uvicorn" ]] || die "missing $uvicorn. Create the venv from the README first."
   [[ -d "$ROOT/frontend/node_modules/vite" ]] || die "missing frontend/node_modules. Run npm install in frontend first."
 
+  (umask 077 && python3 -c 'import secrets; print(secrets.token_urlsafe(32))' >"$run_dir/admin_secret")
+
   cd "$ROOT"
   DATABASE_URL="sqlite:///$run_dir/vin.db" \
   CORS_ORIGINS="http://127.0.0.1:$ui_port,http://localhost:$ui_port" \
   ENVIRONMENT=verification \
+  ADMIN_SECRET="$(cat "$run_dir/admin_secret")" \
     spawn_detached "$run_dir/api.pid" "$run_dir/api.log" \
     "$uvicorn" app.main:app --host 127.0.0.1 --port "$api_port"
 
@@ -114,6 +117,8 @@ UI_BASE=http://127.0.0.1:$ui_port
 DATABASE_URL=sqlite:///$run_dir/vin.db
 VERIFY_USER=vin-verify
 VERIFY_PASSWORD=VerifyVin1
+ADMIN_SECRET_FILE=$run_dir/admin_secret
+DRIFT_URL=http://127.0.0.1:$api_port/drift
 EVIDENCE_DIR=$SKILL/artifacts/$run_id
 EOF
 
@@ -132,6 +137,7 @@ EOF
   echo "RUN_DIR=$run_dir"
   echo "UI_BASE=http://127.0.0.1:$ui_port"
   echo "API_BASE=http://127.0.0.1:$api_port"
+  echo "DRIFT_URL=http://127.0.0.1:$api_port/drift"
   echo "EVIDENCE_DIR=$SKILL/artifacts/$run_id"
 }
 
@@ -162,6 +168,7 @@ cmd_doctor() {
   python3 -c 'import json,sys; body=json.loads(sys.argv[1]); assert body["status"]=="ok"; assert body["database"]["status"]=="ok"' "$health" \
     || die "health is not ok: $health"
   curl -sf "$UI_BASE/" >/dev/null || die "UI is not answering"
+  curl -sf "$DRIFT_URL" >/dev/null || die "/drift is not answering. ADMIN_SECRET did not reach the API."
   echo "doctor ok"
   echo "UI_BASE=$UI_BASE"
   echo "API_BASE=$API_BASE"
@@ -172,13 +179,23 @@ cmd_doctor() {
 cmd_seed() {
   load_run "${1:-}"
   local run_dir="$LOADED_RUN_DIR"
-  local reg
-  reg="$(curl -sf -X POST "$API_BASE/api/auth/register" \
+  # The admin cookie is Secure, so curl's cookie jar will not replay it over http. Pass it by hand.
+  local admin_cookie
+  admin_cookie="$(python3 -c 'import json,sys; print(json.dumps({"secret": open(sys.argv[1]).read().strip()}))' "$ADMIN_SECRET_FILE" \
+    | curl -sf -o /dev/null -D - -X POST "$API_BASE/api/drift/login" -H 'Content-Type: application/json' --data-binary @- \
+    | sed -n 's/^[Ss]et-[Cc]ookie: \(vin_drift=[^;]*\).*/\1/p')"
+  [[ -n "$admin_cookie" ]] || die "drift login failed"
+  curl -sf -o /dev/null -X POST "$API_BASE/api/drift/users" \
+    -H "Cookie: $admin_cookie" \
     -H 'Content-Type: application/json' \
-    -d "{\"bruker_id\":\"$VERIFY_USER\",\"password\":\"$VERIFY_PASSWORD\",\"password_confirm\":\"$VERIFY_PASSWORD\"}")" \
-    || die "register failed"
-  python3 -c 'import json,sys; body=json.loads(sys.argv[1]); open(sys.argv[2],"w").write(body["access_token"])' "$reg" "$run_dir/token"
-  chmod 600 "$run_dir/token"
+    -d "{\"bruker_id\":\"$VERIFY_USER\",\"password\":\"$VERIFY_PASSWORD\",\"password_confirm\":\"$VERIFY_PASSWORD\"}" \
+    || die "create $VERIFY_USER failed"
+  local login
+  login="$(curl -sf -X POST "$API_BASE/api/auth/login" \
+    -H 'Content-Type: application/json' \
+    -d "{\"bruker_id\":\"$VERIFY_USER\",\"password\":\"$VERIFY_PASSWORD\"}")" \
+    || die "login $VERIFY_USER failed"
+  (umask 077 && python3 -c 'import json,sys; print(json.loads(sys.argv[1])["access_token"], end="")' "$login" >"$run_dir/token")
   local token
   token="$(cat "$run_dir/token")"
   curl -sf -X POST "$API_BASE/api/wines" \

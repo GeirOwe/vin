@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { API_BASE, errorMessage } from '../hooks/useApi'
 
@@ -71,7 +71,7 @@ export default function LoginPage() {
       </form>
 
       <p className="mt-6 text-sm" style={{ color: 'var(--ink-soft)' }}>
-        Ny her? <Link to="/registrer">Opprett konto</Link>
+        Ny her? Spør den som drifter Vin om en konto.
       </p>
     </section>
   )

@@ -11,7 +11,7 @@ import WineDetailView from './components/WineDetailView'
 import DrinkingWindowMonitoringView from './components/DrinkingWindowMonitoringView'
 import EmptyWinesView from './components/EmptyWinesView'
 import LoginPage from './components/LoginPage'
-import RegisterPage from './components/RegisterPage'
+import NotFoundPage from './components/NotFoundPage'
 
 const router = createBrowserRouter([
   {
@@ -20,10 +20,7 @@ const router = createBrowserRouter([
     children: [
       {
         element: <GuestOnly />,
-        children: [
-          { path: 'innlogging', element: <LoginPage /> },
-          { path: 'registrer', element: <RegisterPage /> },
-        ],
+        children: [{ path: 'innlogging', element: <LoginPage /> }],
       },
       {
         element: <RequireAuth />,
@@ -39,6 +36,7 @@ const router = createBrowserRouter([
           { path: 'empty', element: <Navigate to="/tomme" replace /> },
         ],
       },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

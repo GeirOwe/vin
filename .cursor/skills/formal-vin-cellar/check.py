@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import sys
 import tempfile
 from pathlib import Path
@@ -7,16 +8,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 db_dir = tempfile.mkdtemp(prefix="vin-formal-")
 os.environ["DATABASE_URL"] = f"sqlite:///{db_dir}/vin.db"
+os.environ["ADMIN_SECRET"] = secrets.token_urlsafe(32)
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
 
 from fastapi.testclient import TestClient
+from app.core.security import create_access_token
 from app.main import app
 
 
-def register(client, bruker_id):
+def create_user(client, bruker_id):
+    """Create the user through /drift and mint its token, so /api/auth/login's rate limit stays out of the run."""
     response = client.post(
-        "/api/auth/register",
+        "/api/drift/users",
         json={
             "bruker_id": bruker_id,
             "password": "VerifyVin1",
@@ -24,8 +28,8 @@ def register(client, bruker_id):
         },
     )
     if response.status_code != 201:
-        raise SystemExit(f"register {bruker_id} failed: {response.status_code} {response.text}")
-    return response.json()["access_token"]
+        raise SystemExit(f"create user {bruker_id} failed: {response.status_code} {response.text}")
+    return create_access_token(user_id=response.json()["id"], bruker_id=bruker_id)
 
 
 def create_wine(client, token, name, quantity):
@@ -62,13 +66,16 @@ def in_stock(quantity):
 failures = []
 row_leaks = []
 
-with TestClient(app) as client:
+with TestClient(app, base_url="https://testserver") as client:
+    login = client.post("/api/drift/login", json={"secret": os.environ["ADMIN_SECRET"]})
+    if login.status_code != 200:
+        raise SystemExit(f"drift login failed: {login.status_code} {login.text}")
     quantities = (None, 0, 1, 3)
     for index, (qty_a, qty_b) in enumerate((a, b) for a in quantities for b in quantities):
         user_a = f"vera{index:02d}"
         user_b = f"verb{index:02d}"
-        token_a = register(client, user_a)
-        token_b = register(client, user_b)
+        token_a = create_user(client, user_a)
+        token_b = create_user(client, user_b)
         name_a = f"Alpha{index:02d}"
         name_b = f"Beta{index:02d}"
         create_wine(client, token_a, name_a, qty_a)
@@ -93,8 +100,8 @@ with TestClient(app) as client:
                 }
             )
 
-    token_a = register(client, "verasearch")
-    token_b = register(client, "verbsearch")
+    token_a = create_user(client, "verasearch")
+    token_b = create_user(client, "verbsearch")
     create_wine(client, token_a, "Alphaquartz", 1)
     create_wine(client, token_a, "Betachalk", 1)
     create_wine(client, token_b, "Alphaquartz Neighbour", 1)

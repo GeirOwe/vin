@@ -290,6 +290,20 @@ def test_rate_limit_ignores_client_supplied_forwarded_for(client, secret):
     assert statuses == [401] * 5 + [429]
 
 
+def test_self_signup_routes_are_gone_without_redirect(client, secret):
+    signup = client.post(
+        "/api/auth/register",
+        json={"bruker_id": "anna", "password": PASSWORD, "password_confirm": PASSWORD},
+        follow_redirects=False,
+    )
+    page = client.get("/registrer", follow_redirects=False)
+    for response in (signup, page):
+        assert response.status_code == 404
+        assert "location" not in response.headers
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(User)) == 0
+
+
 def test_cors_never_allows_credentials(client):
     response = client.get("/health", headers={"Origin": "http://localhost:5173"})
     assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
