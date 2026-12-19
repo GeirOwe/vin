@@ -7,6 +7,7 @@ A person adds a bottle from the form, and that bottle shows up in the collection
 - `add-required` creates a wine from name, type, producer, and quantity.
 - `add-appears` shows the new wine on Samling.
 - `add-restock-empty` increases quantity when the same wine is already in Tomme.
+- `add-restock-existing` increases quantity when the same wine is already in Samling.
 
 ## How to get to it (user POV)
 
@@ -25,6 +26,7 @@ Preconditions:
 - **Fill the bottle.** Fill `Navn` with `Verify Barolo`, `Type` with `Red`, and `Produsent` with `Gaja`. Leave `Antall` at `1`.
 - **Save.** Choose `Opprett vin`. The text `Opprettet!` appears.
 - **See it in the collection.** Choose `Samling`. A button named `Åpne Verify Barolo` is visible.
+- **Add the same wine again.** Open `$UI_BASE/legg-til`, fill the same `Navn`, `Type`, and `Produsent`, leave `Antall` at `1`, and choose `Opprett vin`. The text `Antall økt!` appears. Samling still has one `Åpne Verify Barolo`, and its quantity is 2.
 - **Restock from Tomme.** Open `Åpne Verify Barolo`, reduce quantity to 0 with `-` and `Lagre`. Open `$UI_BASE/legg-til` again, fill the same `Navn`, `Type`, and `Produsent`, leave `Antall` at `1`, and choose `Opprett vin`. The text `Antall økt!` appears. `GET $API_BASE/api/wines?quantity_filter=all&search_term=Verify%20Barolo` still has one row, and its `quantity` is 1. Tomme no longer lists that wine.
 - **Proof.** Save the `Opprettet!` snapshot and a screenshot to `$EVIDENCE_DIR/legg-til-vin/`. Save `GET $API_BASE/api/wines/page?search_term=Verify%20Barolo` as `api-page.json`. The item name is `Verify Barolo` and `quantity` is 1.
 

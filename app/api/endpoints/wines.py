@@ -173,26 +173,24 @@ def _wine_type_value(value) -> Optional[str]:
     return value.value if hasattr(value, "value") else str(value)
 
 
-def find_empty_same_wine(db: Session, user_id: int, payload: WineCreateRequest) -> Optional[Wine]:
-    """Find this user's empty bottle that is the same wine as a new add."""
-    empties = db.execute(
+def find_same_wine(db: Session, user_id: int, payload: WineCreateRequest) -> Optional[Wine]:
+    """Find this user's existing bottle that is the same wine as a new add."""
+    wines = db.execute(
         select(Wine)
-        .where(
-            Wine.user_id == user_id,
-            (Wine.quantity == 0) | (Wine.quantity.is_(None)),
-        )
+        .where(Wine.user_id == user_id)
         .order_by(Wine.id.desc())
     ).scalars().all()
+    wines = sorted(wines, key=lambda wine: ((wine.quantity or 0) > 0, wine.id), reverse=True)
 
     if payload.varenummer:
-        for wine in empties:
+        for wine in wines:
             if wine.varenummer == payload.varenummer:
                 return wine
 
     name = _norm(payload.name)
     producer = _norm(payload.producer)
     incoming_type = _wine_type_value(payload.type)
-    for wine in empties:
+    for wine in wines:
         if _norm(wine.name) != name:
             continue
         if producer or _norm(wine.producer):
@@ -903,23 +901,23 @@ def create_wine(
     current_user: User = Depends(get_current_user),
 ) -> WineResponse:
     try:
-        empty = find_empty_same_wine(db, current_user.id, payload)
-        if empty is not None:
+        existing = find_same_wine(db, current_user.id, payload)
+        if existing is not None:
             added = payload.quantity if payload.quantity and payload.quantity > 0 else 1
-            current = empty.quantity or 0
-            empty.quantity = current + added
+            current = existing.quantity or 0
+            existing.quantity = current + added
             db.add(
                 InventoryLog(
-                    wine_id=empty.id,
+                    wine_id=existing.id,
                     change_type="purchase",
                     quantity_change=added,
-                    new_quantity=empty.quantity,
-                    notes="Lagt inn igjen fra Tomme",
+                    new_quantity=existing.quantity,
+                    notes="Lagt inn flere flasker",
                 )
             )
             db.commit()
-            empty = get_owned_wine(db, empty.id, current_user.id, load_grapes=True)
-            return to_wine_response(empty, restocked=True)
+            existing = get_owned_wine(db, existing.id, current_user.id, load_grapes=True)
+            return to_wine_response(existing, restocked=True)
 
         label_bytes, label_type = decode_label_image(payload)
         wine = Wine(

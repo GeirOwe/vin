@@ -1,4 +1,4 @@
-"""Adding a wine that already sits in Tomme increases quantity instead of creating a row."""
+"""Adding a wine that already exists increases quantity instead of creating a row."""
 
 import itertools
 import secrets
@@ -105,3 +105,17 @@ def test_add_same_empty_wine_increases_quantity(client, secret):
     assert different.status_code == 201
     assert different.json()["id"] != wine_id
     assert different.json()["restocked"] is False
+
+    again = client.post(
+        "/api/wines",
+        json={"name": "Barolo Riserva", "type": "Red", "producer": "Gaja", "vintage": 2016, "quantity": 3},
+        headers=headers,
+    )
+    assert again.status_code == 201, again.text
+    assert again.json()["id"] == wine_id
+    assert again.json()["quantity"] == 5
+    assert again.json()["restocked"] is True
+
+    listed = client.get("/api/wines?quantity_filter=all", headers=headers)
+    assert listed.status_code == 200
+    assert sorted(row["id"] for row in listed.json()) == sorted([wine_id, different.json()["id"]])
