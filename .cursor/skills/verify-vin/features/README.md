@@ -32,6 +32,7 @@ This directory is the maintained source for verifying what a person can do in Vi
 - [Drift](./drift.md) covers account admin at `$DRIFT_URL`: admin login, a wrong secret, creating a user, deleting a user with confirmation, and logout.
 - [Søk i samlingen](./sok-i-samlingen.md) covers name search, an empty result, and reset.
 - [Legg til vin](./legg-til-vin.md) covers creating a bottle from the form.
+- [Ta ut](./ta-ut.md) covers scanning a bottle and taking it out of the cellar.
 - [Drikkevindu](./drikkevindu.md) covers the three drinking-window tabs.
 - [Tomme flasker](./tomme.md) covers the empty-bottle list.
 - [Matparing](./matparing.md) covers the food tabs and the batch fetch.

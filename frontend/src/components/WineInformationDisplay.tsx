@@ -75,7 +75,7 @@ export default function WineInformationDisplay({
         const data = await res.json().catch(() => null)
         throw new Error(errorMessage(data, res.status))
       }
-      navigate('/')
+      navigate('/samling')
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Klarte ikke å slette vinen'
       setDeleteError(message)

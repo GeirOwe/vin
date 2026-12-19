@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
 import { API_BASE, authHeaders, errorMessage } from '../hooks/useApi'
+import { SCAN_FORMATS, barcodeDetector, readCodeFromImage } from '../lib/scanImage'
 
 export type BarcodeLookupResult = {
   name?: string | null
@@ -21,19 +22,6 @@ export type BarcodeLookupResult = {
 type Props = {
   onFound: (data: BarcodeLookupResult) => void
   disabled?: boolean
-}
-
-const SCAN_FORMATS = ['qr_code', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39']
-
-type DetectedBarcode = { rawValue?: string }
-type BarcodeDetectorLike = {
-  detect: (source: CanvasImageSource) => Promise<DetectedBarcode[]>
-}
-type BarcodeDetectorCtor = new (options?: { formats?: string[] }) => BarcodeDetectorLike
-
-function barcodeDetector(): BarcodeDetectorCtor | null {
-  const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector
-  return ctor ?? null
 }
 
 export function BarcodeScanInput({ onFound, disabled }: Props) {
@@ -314,40 +302,4 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
       {notes && !error && <div className="text-sm" style={{ color: 'var(--ink-soft)' }}>{notes}</div>}
     </div>
   )
-}
-
-async function readCodeFromImage(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file)
-  try {
-    const Detector = barcodeDetector()
-    if (Detector) {
-      const codes = await new Detector({ formats: SCAN_FORMATS }).detect(bitmap)
-      const raw = codes.find((item) => item.rawValue)?.rawValue
-      if (raw) return raw
-    }
-  } finally {
-    bitmap.close()
-  }
-
-  const url = URL.createObjectURL(file)
-  try {
-    const [{ BrowserMultiFormatReader }, { BarcodeFormat, DecodeHintType }] = await Promise.all([
-      import('@zxing/browser'),
-      import('@zxing/library'),
-    ])
-    const hints = new Map()
-    hints.set(DecodeHintType.POSSIBLE_FORMATS, [
-      BarcodeFormat.QR_CODE,
-      BarcodeFormat.EAN_13,
-      BarcodeFormat.EAN_8,
-      BarcodeFormat.UPC_A,
-      BarcodeFormat.UPC_E,
-      BarcodeFormat.CODE_128,
-    ])
-    hints.set(DecodeHintType.TRY_HARDER, true)
-    const result = await new BrowserMultiFormatReader(hints).decodeFromImageUrl(url)
-    return result.getText()
-  } finally {
-    URL.revokeObjectURL(url)
-  }
 }

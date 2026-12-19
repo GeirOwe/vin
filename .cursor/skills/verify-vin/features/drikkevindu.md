@@ -11,7 +11,6 @@ The drinking-window screen groups bottles into ready, approaching the deadline, 
 ## How to get to it (user POV)
 
 - Choose `Drikkevindu` in the header.
-- Choose `Drikkevindu` on the collection hero.
 - Open `$UI_BASE/drikkevindu`.
 
 ## Driving it with the browser

@@ -35,7 +35,7 @@ export default function WineDetailView() {
   return (
     <div className="section space-y-4">
       <div className="text-sm" style={{ color: 'var(--ink-soft)' }}>
-        <Link to="/" style={{ textDecoration: 'none' }}>← Tilbake til samlingen</Link>
+        <Link to="/samling" style={{ textDecoration: 'none' }}>← Tilbake til samlingen</Link>
       </div>
       
       <WineInformationDisplay 

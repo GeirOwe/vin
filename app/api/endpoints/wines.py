@@ -32,6 +32,9 @@ from ...schemas import (
     WineFilterOptionsResponse,
     FoodPairing,
     FoodPairingRefreshResponse,
+    CellarMatchRequest,
+    CellarMatchResponse,
+    CellarMatchItem,
 )
 from ...services.wine_api_service import fetch_drinking_window_suggestion, ExternalApiError, SupportedWineType
 from ...services.label_extraction_service import extract_wine_from_label_image, LabelExtractionError
@@ -117,6 +120,50 @@ def to_wine_response(wine: Wine) -> WineResponse:
 
 def food_rows(wine: Wine) -> List[FoodPairing]:
     return [FoodPairing(code=row.code, name=row.name) for row in (wine.food_pairings or [])]
+
+
+def _norm(value: Optional[str]) -> str:
+    return (value or "").strip().lower()
+
+
+def match_cellar_wines(
+    wines: List[Wine],
+    *,
+    varenummer: Optional[str] = None,
+    name: Optional[str] = None,
+    producer: Optional[str] = None,
+    vintage: Optional[int] = None,
+) -> List[Wine]:
+    """Find in-stock bottles that belong to this user and fit a scan."""
+    in_stock = [w for w in wines if (w.quantity or 0) > 0]
+    if varenummer:
+        by_code = [w for w in in_stock if w.varenummer == varenummer]
+        if by_code:
+            return by_code
+
+    needle = _norm(name)
+    if not needle:
+        return []
+
+    hits = [
+        w
+        for w in in_stock
+        if needle == _norm(w.name) or needle in _norm(w.name) or _norm(w.name) in needle
+    ]
+    producer_needle = _norm(producer)
+    if producer_needle:
+        narrowed = [
+            w
+            for w in hits
+            if w.producer and (producer_needle in _norm(w.producer) or _norm(w.producer) in producer_needle)
+        ]
+        if narrowed:
+            hits = narrowed
+    if vintage is not None:
+        narrowed = [w for w in hits if w.vintage == vintage]
+        if narrowed:
+            hits = narrowed
+    return hits
 
 
 def replace_food_pairings(wine: Wine, pairings: List[FoodPairing]) -> None:
@@ -411,6 +458,29 @@ def list_wines_page(
         return WineListPageResponse(items=items, page=page, page_size=page_size, total_items=total_items, total_pages=total_pages)
     except Exception as exc:
         raise HTTPException(status_code=HTTPStatus.BAD_REQUEST, detail=str(exc))
+
+
+@router.post("/match-cellar", response_model=CellarMatchResponse)
+def match_cellar(
+    payload: CellarMatchRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> CellarMatchResponse:
+    """Return the signed-in user's in-stock wines that match a scanned bottle."""
+    wines = db.execute(select(Wine).where(Wine.user_id == current_user.id)).scalars().all()
+    hits = match_cellar_wines(
+        wines,
+        varenummer=payload.varenummer,
+        name=payload.name,
+        producer=payload.producer,
+        vintage=payload.vintage,
+    )
+    return CellarMatchResponse(
+        matches=[
+            CellarMatchItem(id=w.id, name=w.name, quantity=w.quantity or 0)
+            for w in hits
+        ]
+    )
 
 
 @router.delete("/{wine_id}", status_code=HTTPStatus.NO_CONTENT)
