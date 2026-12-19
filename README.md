@@ -60,6 +60,14 @@ npm run dev
 
 This starts the frontend on `http://localhost:5173`.
 
+### Tests
+```bash
+pip install pytest
+python -m pytest
+# Same suite against Postgres. The tests delete every row in that database.
+DATABASE_URL=postgresql://user:password@127.0.0.1:5432/vin_test python -m pytest
+```
+
 ### To stop servers
 Ctrl+C in each terminal. If a previous background server is stuck, free port 8000:
 ```bash
@@ -181,7 +189,23 @@ cp ENVIRONMENT.example .env
 - `XAI_API_BASE` (optional): xAI API base URL (default: `https://api.x.ai/v1`)
 
 #### **CORS Configuration**
-- `CORS_ORIGINS` (optional): Comma-separated list of allowed origins (default: localhost:5173)
+- `CORS_ORIGINS` (optional): Comma-separated list of allowed origins (default: localhost:5173). CORS never allows credentials, because the frontend sends a bearer token and the admin cookie stays on the API origin.
+
+#### **Auth and account admin**
+- `SECRET_KEY` (required in production): Signs user login tokens.
+- `ADMIN_SECRET` (optional): Turns on account admin at `<backend>/drift`. Generate one with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`. While it is unset or empty, `/drift` and every `/api/drift/*` path return 404. Never commit it. On Render, set it in the dashboard.
+
+## 👤 Accounts
+
+Vin has no self-registration. An operator creates and deletes accounts at `/drift` on the backend host, for example `https://YOUR-BACKEND-URL.onrender.com/drift`. The page is served by FastAPI, not by the React app, so the admin cookie never leaves the API origin.
+
+- Log in with `ADMIN_SECRET`. The session is a signed `HttpOnly; Secure; SameSite=Strict` cookie on `Path=/api/drift` that expires after 15 minutes.
+- Create a user with a bruker-ID and a password, then give both to the person.
+- Delete a user by typing their bruker-ID to confirm. Deleting a user also deletes their wines, grapes, inventory log, tasting notes, and food pairings.
+- `/api/drift/login` and `/api/auth/login` allow 5 attempts per 10 minutes per client IP and then return 429 with `Retry-After`. The client IP is `CF-Connecting-IP`, which Cloudflare sets, or else uvicorn's client address. Do not set `FORWARDED_ALLOW_IPS=*`. In uvicorn 0.30 it trusts the first `X-Forwarded-For` hop, which the client controls. The counters live in process memory, so they reset on restart and are per instance.
+- Failed logins and admin actions are logged with the client IP. Secrets, passwords, and cookies are never logged.
+
+For local work, put `ADMIN_SECRET=...` in your untracked `.env` and open `http://127.0.0.1:8000/drift`. Browsers accept the `Secure` cookie on `127.0.0.1` and `localhost` over http.
 
 ## 🌐 API Endpoints
 
@@ -190,6 +214,20 @@ Base URL: `http://localhost:8000` (or `8001` if using alternative port)
 ### **Core Endpoints**
 - `GET /` → Service banner
 - `GET /health` → Health check status (includes database connectivity check)
+
+### **Auth**
+- `POST /api/auth/login` → Bearer token for a bruker-ID and password. Rate-limited.
+- `GET /api/auth/me` → The signed-in user
+
+### **Account admin** (404 unless `ADMIN_SECRET` is set)
+- `GET /drift` → Admin page
+- `POST /api/drift/login` → `{"secret": "..."}` sets the admin cookie. Rate-limited.
+- `POST /api/drift/logout` → Clears the admin cookie
+- `GET /api/drift/users` → Users with their wine counts
+- `POST /api/drift/users` → `{"bruker_id", "password", "password_confirm"}` creates a user
+- `DELETE /api/drift/users/{id}` → `{"bruker_id"}` must match, then deletes the user and all their data
+
+Every `POST` and `DELETE` under `/api/drift` needs `Content-Type: application/json`.
 
 ### **Wine Management**
 - `GET /api/wines` → List all wines with grape compositions
@@ -272,6 +310,8 @@ curl -X POST http://localhost:8000/api/wines/1/consume \
 - **Address already in use**: Use `--port 8001` or kill existing process
 - **ModuleNotFoundError: httpx**: Ensure virtual environment is active and run `pip install -r requirements.txt`
 - **Database errors**: Check database permissions and connection string
+- **`/drift` returns 404**: `ADMIN_SECRET` is unset or empty on the backend. The startup log says `ADMIN_SECRET is not set; /drift is disabled`.
+- **Login returns 429**: 5 attempts in 10 minutes from one IP. Wait for the `Retry-After` seconds, or restart the backend to clear the counters.
 
 ### **Frontend Issues**
 - **CORS errors**: Backend enables CORS for `http://localhost:5173`
@@ -315,6 +355,8 @@ Follow these exact steps to deploy both backend (FastAPI) and frontend (Vite) on
     - `DATABASE_URL=sqlite:////data/vin.db`
   - CORS (allow your frontend):
     - `CORS_ORIGINS=https://YOUR-FRONTEND-URL.onrender.com`
+  - Account admin:
+    - `ADMIN_SECRET=<long random value>`. `render.yaml` declares it with `sync: false`, so Render asks for the value and it never lives in git.
 
 - Deploy and verify
   - Visit: `https://YOUR-BACKEND-URL.onrender.com/health`
@@ -375,6 +417,7 @@ Follow these exact steps to deploy both backend (FastAPI) and frontend (Vite) on
 vin/
 ├── app/                          # Backend application
 │   ├── api/endpoints/wines.py    # Wine API endpoints
+│   ├── api/endpoints/drift.py    # /drift account admin (page in drift.html)
 │   ├── core/config.py            # Configuration management
 │   ├── database.py               # Database setup
 │   ├── main.py                   # FastAPI application

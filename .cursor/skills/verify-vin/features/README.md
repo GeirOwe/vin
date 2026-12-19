@@ -28,7 +28,8 @@ This directory is the maintained source for verifying what a person can do in Vi
 
 ## Features
 
-- [Logg inn](./logg-inn.md) covers the login form and a bad password.
+- [Logg inn](./logg-inn.md) covers the login form, a bad password, and the missing sign-up path.
+- [Drift](./drift.md) covers account admin at `$DRIFT_URL`: admin login, a wrong secret, creating a user, deleting a user with confirmation, and logout.
 - [Søk i samlingen](./sok-i-samlingen.md) covers name search, an empty result, and reset.
 - [Legg til vin](./legg-til-vin.md) covers creating a bottle from the form.
 - [Drikkevindu](./drikkevindu.md) covers the three drinking-window tabs.

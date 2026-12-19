@@ -1,6 +1,6 @@
 ---
 name: verify-vin
-description: "Drive the Vin cellar app in an isolated browser session and prove a user-facing change. Use when a change touches the React UI, login, the wine collection, food pairing, add wine, a bottle code, an existing-wine refresh, delete, drinking window, or empty bottles, and the proof has to be what a user sees."
+description: "Drive the Vin cellar app in an isolated browser session and prove a user-facing change. Use when a change touches the React UI, login, account admin at /drift, the wine collection, food pairing, add wine, a bottle code, an existing-wine refresh, delete, drinking window, or empty bottles, and the proof has to be what a user sees."
 ---
 
 # Verify Vin
@@ -18,7 +18,9 @@ chmod +x .cursor/skills/verify-vin/bin/vin-verify
 .cursor/skills/verify-vin/bin/vin-verify launch
 ```
 
-The helper picks a free API port from 8017 and a free UI port from 5179. It starts `.venv/bin/uvicorn app.main:app` with `DATABASE_URL=sqlite:///$RUN_DIR/vin.db` and `CORS_ORIGINS` set to that UI origin. It starts Vite through `.cursor/skills/verify-vin/bin/serve-ui.mjs` with `open: false` and `VITE_API_BASE` set to that API. Ready means `GET $API_BASE/health` returns `"database": {"status": "ok"}` and `GET $UI_BASE/` returns a page. A listening port alone is not ready.
+The helper picks a free API port from 8017 and a free UI port from 5179. It writes a random admin secret to `$RUN_DIR/admin_secret` with mode 600. It starts `.venv/bin/uvicorn app.main:app` with `DATABASE_URL=sqlite:///$RUN_DIR/vin.db`, `CORS_ORIGINS` set to that UI origin, and `ADMIN_SECRET` read from that file. It starts Vite through `.cursor/skills/verify-vin/bin/serve-ui.mjs` with `open: false` and `VITE_API_BASE` set to that API. Ready means `GET $API_BASE/health` returns `"database": {"status": "ok"}` and `GET $UI_BASE/` returns a page. A listening port alone is not ready.
+
+Account admin lives on the API host at `$DRIFT_URL`, which is `$API_BASE/drift`, not on the UI port. Do not print the admin secret or put it in evidence. Read it from `$ADMIN_SECRET_FILE` when a journey needs it.
 
 Keep the printed `RUN_DIR`. Later commands take it as an argument when the pointer is wrong.
 
@@ -32,7 +34,7 @@ Run this before driving, and again when a click does nothing.
 .cursor/skills/verify-vin/bin/vin-verify doctor "$RUN_DIR"
 ```
 
-Doctor passes only when both recorded pids are alive, the database URL is the sqlite file inside that run directory, health reports database ok, and the UI answers. Anything else means stop. Do not drive a different port.
+Doctor passes only when both recorded pids are alive, the database URL is the sqlite file inside that run directory, health reports database ok, the UI answers, and `$DRIFT_URL` answers. Anything else means stop. Do not drive a different port.
 
 ## Drive
 
@@ -85,7 +87,9 @@ Seed:
 .cursor/skills/verify-vin/bin/vin-verify seed "$RUN_DIR"
 ```
 
-Seed registers `vin-verify` and inserts `Barolo Riserva` by Gaja and `Chablis` by William Fevre, each with quantity 1.
+Seed logs in to `/api/drift/login` with the admin secret, creates `vin-verify` through `POST /api/drift/users`, logs in as `vin-verify` through `/api/auth/login`, and inserts `Barolo Riserva` by Gaja and `Chablis` by William Fevre, each with quantity 1. Seed spends one of the 5 login attempts per 10 minutes on each login route. A journey that tests the rate limit must count it.
+
+There is no self-registration. `POST /api/auth/register` and `$UI_BASE/registrer` are gone.
 
 ## Feature map
 
