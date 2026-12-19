@@ -88,9 +88,18 @@ export default function WineEntryForm() {
   return (
     <div className="section">
       <div className="pt-2" style={{ marginBottom: '1.35rem' }}>
-        <button onClick={submit} disabled={loading} className="btn btn--primary">
-          {loading ? 'Lagrer…' : 'Opprett vin'}
-        </button>
+        <div className="entry-save">
+          <button onClick={submit} disabled={loading} className="btn btn--primary">
+            {loading ? 'Lagrer…' : 'Opprett vin'}
+          </button>
+          <PricingQuantityInput
+            fields="quantity"
+            compact
+            disabled={loading}
+            value={{ quantity: form.quantity ?? 1 }}
+            onChange={(v) => setForm((f: any) => ({ ...f, quantity: v.quantity ?? 1 }))}
+          />
+        </div>
         {labelImage && (
           <p className="mt-2 text-sm" style={{ color: 'var(--ink-soft)' }}>
             Etikettbilde er klart og lagres sammen med vinen.
@@ -102,17 +111,6 @@ export default function WineEntryForm() {
             {data.restocked ? 'Antall økt!' : 'Opprettet!'}
           </div>
         )}
-      </div>
-
-      <div className="band">
-        <div className="section__head">
-          <h2>Antall</h2>
-        </div>
-        <PricingQuantityInput
-          fields="quantity"
-          value={{ quantity: form.quantity ?? 1 }}
-          onChange={(v) => setForm((f: any) => ({ ...f, quantity: v.quantity ?? 1 }))}
-        />
       </div>
 
       <BarcodeScanInput onFound={applySuggestion} disabled={loading} />
