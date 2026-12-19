@@ -234,7 +234,7 @@ Every `POST` and `DELETE` under `/api/drift` needs `Content-Type: application/js
 ### **Wine Management**
 - `GET /api/wines` → List all wines with grape compositions
 - `GET /api/wines/page` → Paginated wines with search, sort, and filter options
-- `POST /api/wines` → Create new wine entry
+- `POST /api/wines` → Create new wine entry, or increase quantity when the same wine is already empty
 - `POST /api/wines/extract-from-label` → Upload label image; Grok suggests form fields (multipart `image`)
 - `GET /api/wines/{id}` → Get specific wine details
 - `PATCH /api/wines/{id}/quantity` → Update wine quantity

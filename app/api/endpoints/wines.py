@@ -92,7 +92,7 @@ def decode_label_image(payload) -> tuple[bytes | None, str | None]:
     return image_bytes, content_type
 
 
-def to_wine_response(wine: Wine) -> WineResponse:
+def to_wine_response(wine: Wine, *, restocked: bool = False) -> WineResponse:
     return WineResponse(
         id=wine.id,
         name=wine.name,
@@ -115,6 +115,7 @@ def to_wine_response(wine: Wine) -> WineResponse:
         has_label_image=wine_has_label(wine),
         varenummer=wine.varenummer,
         food_pairings=food_rows(wine),
+        restocked=restocked,
     )
 
 
@@ -164,6 +165,46 @@ def match_cellar_wines(
         if narrowed:
             hits = narrowed
     return hits
+
+
+def _wine_type_value(value) -> Optional[str]:
+    if value is None:
+        return None
+    return value.value if hasattr(value, "value") else str(value)
+
+
+def find_empty_same_wine(db: Session, user_id: int, payload: WineCreateRequest) -> Optional[Wine]:
+    """Find this user's empty bottle that is the same wine as a new add."""
+    empties = db.execute(
+        select(Wine)
+        .where(
+            Wine.user_id == user_id,
+            (Wine.quantity == 0) | (Wine.quantity.is_(None)),
+        )
+        .order_by(Wine.id.desc())
+    ).scalars().all()
+
+    if payload.varenummer:
+        for wine in empties:
+            if wine.varenummer == payload.varenummer:
+                return wine
+
+    name = _norm(payload.name)
+    producer = _norm(payload.producer)
+    incoming_type = _wine_type_value(payload.type)
+    for wine in empties:
+        if _norm(wine.name) != name:
+            continue
+        if producer or _norm(wine.producer):
+            if _norm(wine.producer) != producer:
+                continue
+        if payload.vintage is not None or wine.vintage is not None:
+            if wine.vintage != payload.vintage:
+                continue
+        if incoming_type and wine.type and incoming_type != wine.type:
+            continue
+        return wine
+    return None
 
 
 def replace_food_pairings(wine: Wine, pairings: List[FoodPairing]) -> None:
@@ -862,6 +903,24 @@ def create_wine(
     current_user: User = Depends(get_current_user),
 ) -> WineResponse:
     try:
+        empty = find_empty_same_wine(db, current_user.id, payload)
+        if empty is not None:
+            added = payload.quantity if payload.quantity and payload.quantity > 0 else 1
+            current = empty.quantity or 0
+            empty.quantity = current + added
+            db.add(
+                InventoryLog(
+                    wine_id=empty.id,
+                    change_type="purchase",
+                    quantity_change=added,
+                    new_quantity=empty.quantity,
+                    notes="Lagt inn igjen fra Tomme",
+                )
+            )
+            db.commit()
+            empty = get_owned_wine(db, empty.id, current_user.id, load_grapes=True)
+            return to_wine_response(empty, restocked=True)
+
         label_bytes, label_type = decode_label_image(payload)
         wine = Wine(
             user_id=current_user.id,

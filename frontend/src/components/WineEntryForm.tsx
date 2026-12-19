@@ -97,7 +97,11 @@ export default function WineEntryForm() {
           </p>
         )}
         {error && <div className="mt-2 text-sm" style={{ color: 'var(--danger)' }}>{error}</div>}
-        {data && <div className="mt-2 text-sm" style={{ color: 'var(--brand-accent)' }}>Opprettet!</div>}
+        {data && (
+          <div className="mt-2 text-sm" style={{ color: 'var(--brand-accent)' }}>
+            {data.restocked ? 'Antall økt!' : 'Opprettet!'}
+          </div>
+        )}
       </div>
 
       <div className="band">
