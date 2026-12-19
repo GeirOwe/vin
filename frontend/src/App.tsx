@@ -54,6 +54,9 @@ export default function App() {
             <p className="hero__brand">
               by <span className="hero__brand-name">Owen Labs</span>
             </p>
+            <p className="hero__lede">
+              Hold orden på vinsamlingen — drikkevindu, beholdning og smaksnotater på ett sted.
+            </p>
             <div className="hero__actions">
               <Link to="/legg-til" className="btn btn--primary">
                 Legg inn

@@ -21,7 +21,7 @@ Preconditions:
 - `vin-verify seed` has created `vin-verify`.
 
 - **Form entry.** Open `$UI_BASE/innlogging`. The heading is `Logg inn`.
-- **Sign in.** Fill `Bruker-ID` with `vin-verify` and `Passord` with `VerifyVin1`. Choose the button `Logg inn`. The next screen shows the heading `Vin` and the buttons `Legg inn`, `Ta ut`, and `Samling`.
+- **Sign in.** Fill `Bruker-ID` with `vin-verify` and `Passord` with `VerifyVin1`. Choose the button `Logg inn`. The next screen shows the heading `Vin`, the text `Hold orden på vinsamlingen — drikkevindu, beholdning og smaksnotater på ett sted.`, and the buttons `Legg inn`, `Ta ut`, and `Samling`.
 - **Bad password.** Open `/innlogging` again after `Logg ut`. Fill `Bruker-ID` with `vin-verify` and `Passord` with `feil-passord`. Choose `Logg inn`. The heading stays `Logg inn` and an error is visible.
 - **No sign-up.** Signed out, `/innlogging` has no link named `Opprett konto`. The text below the form reads `Ny her? Spør den som drifter Vin om en konto.` Open `$UI_BASE/registrer`. The heading is `Fant ikke siden` and the URL stays `/registrer`.
 - **Too many attempts.** The sixth login from one IP inside 10 minutes shows `For mange innloggingsforsøk. Prøv igjen senere.` Seed already used one attempt.

@@ -194,6 +194,7 @@ class WineResponse(BaseModel):
     has_label_image: bool = False
     varenummer: Optional[str] = None
     food_pairings: List[FoodPairing] = []
+    restocked: bool = False
 
     class Config:
         from_attributes = True
