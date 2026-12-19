@@ -22,7 +22,7 @@ Preconditions:
 - The browser is signed in as `vin-verify`.
 - Use a name that is not already seeded, such as `Verify Barolo`.
 
-- **Open the form.** Choose `Legg inn` on `$UI_BASE/`. `Opprett vin` is at the top. `Antall` is `1` and sits above `Vindetaljer`. `Pris` is below `Vindetaljer`.
+- **Open the form.** Choose `Legg inn` on `$UI_BASE/`. `Opprett vin` is at the top. `Antall` is `1` and sits on the same line, to the right of `Opprett vin`. There is no separate `Antall` section. `Pris` is below `Vindetaljer`.
 - **Fill the bottle.** Fill `Navn` with `Verify Barolo`, `Type` with `Red`, and `Produsent` with `Gaja`. Leave `Antall` at `1`.
 - **Save.** Choose `Opprett vin`. The text `Opprettet!` appears.
 - **See it in the collection.** Choose `Samling`. A button named `Åpne Verify Barolo` is visible.

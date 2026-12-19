@@ -13,6 +13,7 @@ export type PricingQuantityInputProps = {
   disabled?: boolean
   currencySymbol?: string
   fields?: 'both' | 'price' | 'quantity'
+  compact?: boolean
 }
 
 function debounce<T extends (...args: any[]) => void>(fn: T, delay: number) {
@@ -45,6 +46,7 @@ export function PricingQuantityInput({
   disabled,
   currencySymbol = '',
   fields = 'both',
+  compact = false,
 }: PricingQuantityInputProps) {
   const showPrice = fields !== 'quantity'
   const showQuantity = fields !== 'price'
@@ -87,7 +89,7 @@ export function PricingQuantityInput({
   }, [priceInput, qtyInput, showPrice, showQuantity])
 
   return (
-    <div className={showPrice && showQuantity ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid gap-4'}>
+    <div className={compact ? 'entry-qty' : showPrice && showQuantity ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid gap-4'}>
       {showPrice && (
         <div className="grid gap-1">
           <Label htmlFor="purchase_price">Kjøpspris</Label>
@@ -108,10 +110,11 @@ export function PricingQuantityInput({
       )}
 
       {showQuantity && (
-        <div className="grid gap-1">
+        <div className={compact ? 'entry-qty__field' : 'grid gap-1'}>
           <Label htmlFor="quantity">Antall</Label>
           <Input
             id="quantity"
+            className={compact ? 'entry-qty__input' : undefined}
             placeholder="1"
             value={qtyInput}
             onChange={e => setQtyInput(e.target.value.replace(/[^0-9]/g, ''))}
