@@ -5,9 +5,9 @@ export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
   const { isAuthenticated, brukerId, logout } = useAuth()
-  const isCollection = location.pathname === '/'
+  const isHome = location.pathname === '/'
+  const isCollection = location.pathname === '/samling'
   const isDrinkingWindow = location.pathname === '/drikkevindu'
-  const isAddWine = location.pathname === '/legg-til'
   const isEmpty = location.pathname === '/tomme'
   const isAuthPage = location.pathname === '/innlogging'
 
@@ -26,7 +26,7 @@ export default function App() {
           <nav className="site-nav" aria-label="Hovednavigasjon">
             {isAuthenticated ? (
               <>
-                <Link to="/" className={isCollection ? 'is-active' : undefined}>
+                <Link to="/samling" className={isCollection ? 'is-active' : undefined}>
                   Samling
                 </Link>
                 <Link to="/drikkevindu" className={isDrinkingWindow ? 'is-active' : undefined}>
@@ -34,9 +34,6 @@ export default function App() {
                 </Link>
                 <Link to="/tomme" className={isEmpty ? 'is-active' : undefined}>
                   Tomme
-                </Link>
-                <Link to="/legg-til" className={isAddWine ? 'is-active' : undefined}>
-                  Legg til
                 </Link>
                 {brukerId && <span className="site-nav__user" title="Bruker-ID">{brukerId}</span>}
                 <button type="button" className="btn btn--ghost btn--small" onClick={handleLogout}>
@@ -51,21 +48,21 @@ export default function App() {
       </header>
 
       <main className="site-main">
-        {isCollection && isAuthenticated && (
+        {isHome && isAuthenticated && (
           <section className="hero">
             <h1 className="hero__title">Vin</h1>
             <p className="hero__brand">
               by <span className="hero__brand-name">Owen Labs</span>
             </p>
-            <p className="hero__lede">
-              Hold orden på vinsamlingen — drikkevindu, beholdning og smaksnotater på ett sted.
-            </p>
             <div className="hero__actions">
               <Link to="/legg-til" className="btn btn--primary">
-                Legg til vin
+                Legg inn
               </Link>
-              <Link to="/drikkevindu" className="btn btn--ghost">
-                Drikkevindu
+              <Link to="/ta-ut" className="btn btn--primary">
+                Ta ut
+              </Link>
+              <Link to="/samling" className="btn btn--primary">
+                Samling
               </Link>
             </div>
           </section>

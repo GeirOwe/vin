@@ -45,7 +45,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
 
 export default function WineEntryForm() {
   const { postJson, loading, error, data } = useApi<any>()
-  const [form, setForm] = useState<any>({})
+  const [form, setForm] = useState<any>({ quantity: 1 })
   const [formKey, setFormKey] = useState(0)
   const [prefill, setPrefill] = useState<any>({})
   const [labelImage, setLabelImage] = useState<Blob | null>(null)
@@ -72,12 +72,12 @@ export default function WineEntryForm() {
       next.food_pairings = extracted.food_pairings
     }
     setPrefill(next)
-    setForm((f: any) => ({ ...f, ...next }))
+    setForm((f: any) => ({ ...f, ...next, quantity: f.quantity ?? 1 }))
     setFormKey((k) => k + 1)
   }
 
   const submit = async () => {
-    const payload: any = { ...form }
+    const payload: any = { ...form, quantity: form.quantity ?? 1 }
     if (labelImage) {
       payload.label_image_base64 = await blobToBase64(labelImage)
       payload.label_image_content_type = labelImage.type || 'image/jpeg'
@@ -87,6 +87,30 @@ export default function WineEntryForm() {
 
   return (
     <div className="section">
+      <div className="pt-2" style={{ marginBottom: '1.35rem' }}>
+        <button onClick={submit} disabled={loading} className="btn btn--primary">
+          {loading ? 'Lagrer…' : 'Opprett vin'}
+        </button>
+        {labelImage && (
+          <p className="mt-2 text-sm" style={{ color: 'var(--ink-soft)' }}>
+            Etikettbilde er klart og lagres sammen med vinen.
+          </p>
+        )}
+        {error && <div className="mt-2 text-sm" style={{ color: 'var(--danger)' }}>{error}</div>}
+        {data && <div className="mt-2 text-sm" style={{ color: 'var(--brand-accent)' }}>Opprettet!</div>}
+      </div>
+
+      <div className="band">
+        <div className="section__head">
+          <h2>Antall</h2>
+        </div>
+        <PricingQuantityInput
+          fields="quantity"
+          value={{ quantity: form.quantity ?? 1 }}
+          onChange={(v) => setForm((f: any) => ({ ...f, quantity: v.quantity ?? 1 }))}
+        />
+      </div>
+
       <BarcodeScanInput onFound={applySuggestion} disabled={loading} />
       {Array.isArray(prefill.food_pairings) && prefill.food_pairings.length > 0 && (
         <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
@@ -113,10 +137,11 @@ export default function WineEntryForm() {
 
       <div className="band">
         <div className="section__head">
-          <h2>Pris og antall</h2>
+          <h2>Pris</h2>
         </div>
         <PricingQuantityInput
           key={`pricing-${formKey}`}
+          fields="price"
           value={prefill}
           onChange={(v) => setForm((f: any) => ({ ...f, ...v }))}
         />
@@ -142,19 +167,6 @@ export default function WineEntryForm() {
           value={prefill.grape_composition}
           onChange={(v) => setForm((f: any) => ({ ...f, grape_composition: v }))}
         />
-      </div>
-
-      <div className="pt-2">
-        <button onClick={submit} disabled={loading} className="btn btn--primary">
-          {loading ? 'Lagrer…' : 'Opprett vin'}
-        </button>
-        {labelImage && (
-          <p className="mt-2 text-sm" style={{ color: 'var(--ink-soft)' }}>
-            Etikettbilde er klart og lagres sammen med vinen.
-          </p>
-        )}
-        {error && <div className="mt-2 text-sm" style={{ color: 'var(--danger)' }}>{error}</div>}
-        {data && <div className="mt-2 text-sm" style={{ color: 'var(--brand-accent)' }}>Opprettet!</div>}
       </div>
     </div>
   )

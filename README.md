@@ -77,8 +77,10 @@ lsof -ti tcp:8000 | xargs kill -9
 ## 📱 User Interface
 
 ### **Main Navigation**
-- **Collection**: Main wine collection with search and sort
+- **Front page**: Three actions — Legg inn, Ta ut, Samling
+- **Collection**: Wine collection with search and sort
 - **Drinking Window**: Monitor wines by drinking window status
+- **Take out**: Scan a label or barcode, then reduce quantity one bottle at a time
 - **Add Wine**: Create new wine entries
 
 ### **Collection View Features**
@@ -236,6 +238,7 @@ Every `POST` and `DELETE` under `/api/drift` needs `Content-Type: application/js
 - `POST /api/wines/extract-from-label` → Upload label image; Grok suggests form fields (multipart `image`)
 - `GET /api/wines/{id}` → Get specific wine details
 - `PATCH /api/wines/{id}/quantity` → Update wine quantity
+- `POST /api/wines/match-cellar` → Match a scanned bottle to the signed-in cellar
 - `POST /api/wines/{id}/consume` → Record wine consumption
 
 ### **Advanced Features**

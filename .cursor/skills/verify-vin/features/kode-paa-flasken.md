@@ -9,7 +9,7 @@ On the add form, a typed product number fills the wine fields from Vinmonopolet.
 
 ## How to get to it (user POV)
 
-- Choose `Legg til` in the header.
+- Choose `Legg inn` on the front page.
 - Open `$UI_BASE/legg-til`.
 
 ## Driving it with the browser
@@ -23,7 +23,7 @@ Preconditions:
 - **Open the form.** Go to `$UI_BASE/legg-til`. The heading `Skann kode` is visible.
 - **Type the code.** Fill `Kode på flasken` with `21159501`. Choose `Hent fra Vinmonopolet`.
 - **See the fields.** `Navn` becomes `La Dame de Montrose 2023`, `Type` becomes `Red`, and the text `Passer til Storfe, Storvilt, Svin` is visible.
-- **Quantity stays open.** `Antall` is still empty. Set it to `1` before `Opprett vin`, or Samling hides the new row. Saving is the `legg-til-vin` journey.
+- **Quantity stays 1.** `Antall` remains `1` unless the person changes it. Saving is the `legg-til-vin` journey.
 - **Proof.** Save a snapshot and a screenshot of the filled form to `$EVIDENCE_DIR/kode-paa-flasken/`.
 
 ## Gotchas

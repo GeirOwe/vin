@@ -22,7 +22,7 @@ Preconditions:
 
 - **Open the wine.** Choose `Åpne Verify Barolo`.
 - **Ask.** Choose `Slett vin`. The text `Slette Verify Barolo? 1 flaske slettes med vinen.` is visible.
-- **Confirm.** Choose `Slett`. The browser returns to `$UI_BASE/`. `Åpne Verify Barolo` is absent.
+- **Confirm.** Choose `Slett`. The browser returns to `$UI_BASE/samling`. `Åpne Verify Barolo` is absent.
 - **Proof.** Save a snapshot and a screenshot of Samling after the delete to `$EVIDENCE_DIR/slett-vin/`.
 
 ## Gotchas

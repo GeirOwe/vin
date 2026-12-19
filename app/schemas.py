@@ -372,3 +372,33 @@ class WineConsumptionResponse(BaseModel):
     wine: WineResponse
     inventory_log: InventoryLogResponse
     tasting_note: Optional[TastingNoteResponse] = None
+
+
+class CellarMatchRequest(BaseModel):
+    """Identify a bottle already in the signed-in user's cellar."""
+
+    varenummer: Optional[str] = Field(default=None, max_length=32)
+    name: Optional[str] = Field(default=None, max_length=255)
+    producer: Optional[str] = Field(default=None, max_length=255)
+    vintage: Optional[int] = Field(default=None, ge=1800, le=2100)
+
+    @field_validator("varenummer")
+    @classmethod
+    def varenummer_digits(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        digits = "".join(ch for ch in cleaned if ch.isdigit())
+        return digits or None
+
+
+class CellarMatchItem(BaseModel):
+    id: int
+    name: str
+    quantity: int
+
+
+class CellarMatchResponse(BaseModel):
+    matches: List[CellarMatchItem]

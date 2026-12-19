@@ -12,6 +12,7 @@ export type PricingQuantityInputProps = {
   onChange: (pq: PricingQuantity) => void
   disabled?: boolean
   currencySymbol?: string
+  fields?: 'both' | 'price' | 'quantity'
 }
 
 function debounce<T extends (...args: any[]) => void>(fn: T, delay: number) {
@@ -38,11 +39,21 @@ function parseCurrency(value: string) {
   return Number.isFinite(num) ? num : null
 }
 
-export function PricingQuantityInput({ value, onChange, disabled, currencySymbol = '' }: PricingQuantityInputProps) {
+export function PricingQuantityInput({
+  value,
+  onChange,
+  disabled,
+  currencySymbol = '',
+  fields = 'both',
+}: PricingQuantityInputProps) {
+  const showPrice = fields !== 'quantity'
+  const showQuantity = fields !== 'price'
   const [priceInput, setPriceInput] = useState<string>(
     value?.purchase_price != null ? `${currencySymbol}${value.purchase_price.toFixed(2)}` : ''
   )
-  const [qtyInput, setQtyInput] = useState<string>(value?.quantity != null ? String(value.quantity) : '')
+  const [qtyInput, setQtyInput] = useState<string>(
+    value?.quantity != null ? String(value.quantity) : showQuantity ? '1' : ''
+  )
 
   const [errors, setErrors] = useState<Record<string, string | null>>({})
 
@@ -54,13 +65,13 @@ export function PricingQuantityInput({ value, onChange, disabled, currencySymbol
     const errs: Record<string, string | null> = {}
 
     const parsedPrice = parseCurrency(priceInput ?? '')
-    if (priceInput !== '') {
+    if (showPrice && priceInput !== '') {
       if (parsedPrice == null || parsedPrice < 0) errs.purchase_price = 'Pris må være et positivt tall'
       const decimals = priceInput.split('.')[1]
       if (decimals && decimals.replace(/[^0-9]/g, '').length > 2) errs.purchase_price = 'Maks 2 desimaler'
     }
 
-    if (qtyInput !== '') {
+    if (showQuantity && qtyInput !== '') {
       if (!/^\d+$/.test(qtyInput)) errs.quantity = 'Antall må være et positivt heltall'
       else if (Number(qtyInput) <= 0) errs.quantity = 'Antall må være større enn null'
     }
@@ -68,48 +79,52 @@ export function PricingQuantityInput({ value, onChange, disabled, currencySymbol
     setErrors(errs)
 
     if (Object.keys(errs).length === 0) {
-      debouncedEmit.current({
-        purchase_price: priceInput === '' ? undefined : parsedPrice,
-        quantity: qtyInput === '' ? undefined : Number(qtyInput),
-      })
+      const next: PricingQuantity = {}
+      if (showPrice) next.purchase_price = priceInput === '' ? undefined : parsedPrice
+      if (showQuantity) next.quantity = qtyInput === '' ? undefined : Number(qtyInput)
+      debouncedEmit.current(next)
     }
-  }, [priceInput, qtyInput])
+  }, [priceInput, qtyInput, showPrice, showQuantity])
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div className="grid gap-1">
-        <Label htmlFor="purchase_price">Kjøpspris</Label>
-        <Input
-          id="purchase_price"
-          placeholder="0.00"
-          value={priceInput}
-          onChange={e => setPriceInput(formatCurrency(e.target.value, currencySymbol))}
-          disabled={disabled}
-          inputMode="decimal"
-          aria-invalid={!!errors.purchase_price}
-          aria-describedby={errors.purchase_price ? 'purchase_price-error' : undefined}
-        />
-        {errors.purchase_price ? (
-          <span id="purchase_price-error" className="field__error">{errors.purchase_price}</span>
-        ) : null}
-      </div>
+    <div className={showPrice && showQuantity ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid gap-4'}>
+      {showPrice && (
+        <div className="grid gap-1">
+          <Label htmlFor="purchase_price">Kjøpspris</Label>
+          <Input
+            id="purchase_price"
+            placeholder="0.00"
+            value={priceInput}
+            onChange={e => setPriceInput(formatCurrency(e.target.value, currencySymbol))}
+            disabled={disabled}
+            inputMode="decimal"
+            aria-invalid={!!errors.purchase_price}
+            aria-describedby={errors.purchase_price ? 'purchase_price-error' : undefined}
+          />
+          {errors.purchase_price ? (
+            <span id="purchase_price-error" className="field__error">{errors.purchase_price}</span>
+          ) : null}
+        </div>
+      )}
 
-      <div className="grid gap-1">
-        <Label htmlFor="quantity">Antall</Label>
-        <Input
-          id="quantity"
-          placeholder="0"
-          value={qtyInput}
-          onChange={e => setQtyInput(e.target.value.replace(/[^0-9]/g, ''))}
-          disabled={disabled}
-          inputMode="numeric"
-          aria-invalid={!!errors.quantity}
-          aria-describedby={errors.quantity ? 'quantity-error' : undefined}
-        />
-        {errors.quantity ? (
-          <span id="quantity-error" className="field__error">{errors.quantity}</span>
-        ) : null}
-      </div>
+      {showQuantity && (
+        <div className="grid gap-1">
+          <Label htmlFor="quantity">Antall</Label>
+          <Input
+            id="quantity"
+            placeholder="1"
+            value={qtyInput}
+            onChange={e => setQtyInput(e.target.value.replace(/[^0-9]/g, ''))}
+            disabled={disabled}
+            inputMode="numeric"
+            aria-invalid={!!errors.quantity}
+            aria-describedby={errors.quantity ? 'quantity-error' : undefined}
+          />
+          {errors.quantity ? (
+            <span id="quantity-error" className="field__error">{errors.quantity}</span>
+          ) : null}
+        </div>
+      )}
     </div>
   )
 }

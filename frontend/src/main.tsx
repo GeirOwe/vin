@@ -12,6 +12,7 @@ import DrinkingWindowMonitoringView from './components/DrinkingWindowMonitoringV
 import EmptyWinesView from './components/EmptyWinesView'
 import LoginPage from './components/LoginPage'
 import NotFoundPage from './components/NotFoundPage'
+import TakeOutView from './components/TakeOutView'
 
 const router = createBrowserRouter([
   {
@@ -25,8 +26,10 @@ const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          { index: true, element: <WineCollectionListView showSearchAndSort={true} /> },
+          { index: true, element: <></> },
+          { path: 'samling', element: <WineCollectionListView showSearchAndSort={true} /> },
           { path: 'legg-til', element: <WineEntryForm /> },
+          { path: 'ta-ut', element: <TakeOutView /> },
           { path: 'wines/:id', element: <WineDetailView /> },
           { path: 'drikkevindu', element: <DrinkingWindowMonitoringView /> },
           { path: 'tomme', element: <EmptyWinesView /> },

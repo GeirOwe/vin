@@ -11,7 +11,8 @@ Samling can show the wines that match one food, and it can ask Vinmonopolet for 
 ## How to get to it (user POV)
 
 - Choose `Samling` in the header.
-- Open `$UI_BASE/` while signed in.
+- Choose `Samling` on the front page.
+- Open `$UI_BASE/samling` while signed in.
 
 ## Driving it with the browser
 
