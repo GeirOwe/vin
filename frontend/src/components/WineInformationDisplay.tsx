@@ -409,31 +409,268 @@ export default function WineInformationDisplay({
             className="entity-row__thumb--lg"
             onOpen={wine.has_label_image || wine.varenummer ? () => setLightboxOpen(true) : undefined}
           />
-          <div>
-            <h1 className="wine-detail__title">{wine.name}</h1>
-            <p className="wine-detail__sub">
-              {[wine.producer, wine.vintage].filter(Boolean).join(' · ') || '—'}
-            </p>
-            <p className="wine-detail__meta">
-              {[wine.type, wine.country, wine.district].filter(Boolean).join(' · ') || 'Uten sted'}
-              {wine.purchase_price != null ? ` · ${formatPrice(wine.purchase_price)}` : ''}
-            </p>
-          </div>
+          <h1 className="wine-detail__title">{wine.name}</h1>
         </div>
       )}
+
+      <section className="wine-block">
+        <div className="wine-block__head">
+          <h2>Drikkevindu</h2>
+          {!isEditingDrinkingWindow && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => setIsEditingDrinkingWindow(true)}
+            >
+              {wine.drink_after_date || wine.drink_before_date ? 'Rediger' : 'Legg til'}
+            </button>
+          )}
+        </div>
+        {isEditingDrinkingWindow ? (
+          <div className="space-y-3">
+            <div className="wine-fields">
+              <div>
+                <label className="wine-field__label">Drikk etter</label>
+                <Input type="date" value={drinkAfterDate} onChange={(e) => setDrinkAfterDate(e.target.value)} />
+              </div>
+              <div>
+                <label className="wine-field__label">Drikk før</label>
+                <Input type="date" value={drinkBeforeDate} onChange={(e) => setDrinkBeforeDate(e.target.value)} />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn--primary" onClick={handleSaveDrinkingWindow} disabled={isSaving}>
+                {isSaving ? 'Lagrer…' : 'Lagre'}
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => {
+                  setDrinkAfterDate(wine.drink_after_date || '')
+                  setDrinkBeforeDate(wine.drink_before_date || '')
+                  setIsEditingDrinkingWindow(false)
+                }}
+                disabled={isSaving}
+              >
+                Avbryt
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="wine-block__summary">{formatDrinkingWindow(wine.drink_after_date, wine.drink_before_date)}</p>
+        )}
+      </section>
+
+      <section className="wine-block">
+        <div className="wine-block__head">
+          <h2>Vurdering</h2>
+          {!isEditingVurdering && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => {
+                setTasteDice(wine.taste_dice ?? null)
+                setTasteVerdict((wine.taste_verdict as TasteVerdict) || '')
+                setIsEditingVurdering(true)
+              }}
+            >
+              {wine.taste_dice != null || wine.taste_verdict ? 'Rediger' : 'Legg til'}
+            </button>
+          )}
+        </div>
+        {isEditingVurdering ? (
+          <div className="space-y-3">
+            <div>
+              <span className="wine-field__label">Terningkast</span>
+              <div className="taste-dice" role="group" aria-label="Terningkast">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={`taste-dice__btn ${tasteDice === n ? 'is-active' : ''}`}
+                    onClick={() => setTasteDice(n)}
+                    disabled={isSaving}
+                  >
+                    {n}
+                  </button>
+                ))}
+                {tasteDice != null && (
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--small"
+                    onClick={() => setTasteDice(null)}
+                    disabled={isSaving}
+                  >
+                    Fjern
+                  </button>
+                )}
+              </div>
+            </div>
+            <div>
+              <span className="wine-field__label">Konklusjon</span>
+              <div className="taste-verdicts" role="group" aria-label="Smaksvurdering">
+                {TASTE_VERDICTS.map((v) => (
+                  <button
+                    key={v.value}
+                    type="button"
+                    className={`taste-verdict ${tasteVerdict === v.value ? 'is-active' : ''}`}
+                    onClick={() => setTasteVerdict(v.value)}
+                    disabled={isSaving}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+              {tasteVerdict && (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small mt-2"
+                  onClick={() => setTasteVerdict('')}
+                  disabled={isSaving}
+                >
+                  Fjern konklusjon
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn--primary" onClick={handleSaveVurdering} disabled={isSaving}>
+                {isSaving ? 'Lagrer…' : 'Lagre'}
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => {
+                  setTasteDice(wine.taste_dice ?? null)
+                  setTasteVerdict((wine.taste_verdict as TasteVerdict) || '')
+                  setIsEditingVurdering(false)
+                }}
+                disabled={isSaving}
+              >
+                Avbryt
+              </button>
+            </div>
+          </div>
+        ) : wine.taste_dice != null || wine.taste_verdict ? (
+          <p className="wine-block__summary">
+            {[
+              wine.taste_dice != null ? formatTasteDice(wine.taste_dice) : null,
+              wine.taste_verdict ? tasteVerdictLabel(wine.taste_verdict) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        ) : (
+          <p className="wine-block__summary wine-block__summary--muted">Ingen vurdering ennå</p>
+        )}
+      </section>
+
+      {showInventoryTracking && (
+        <section className="wine-block">
+          <div className="wine-block__head">
+            <h2>Beholdning</h2>
+          </div>
+          <InventoryTrackingSystemView
+            wineId={wine.id}
+            initialQuantity={wine.quantity ?? 0}
+            onQuantityUpdate={onQuantityUpdate}
+          />
+        </section>
+      )}
+
+      {showInventoryTracking && (
+        <section className="wine-block">
+          <div className="wine-block__head">
+            <h2>Passer til</h2>
+          </div>
+          <p className="wine-block__summary">
+            {(pendingFood && pendingFood.length > 0
+              ? pendingFood
+              : wine.food_pairings
+            )?.map((food) => food.name).join(', ') || 'Ingen matparing lagret.'}
+          </p>
+          {pendingFood && pendingFood.length > 0 && (
+            <p className="text-sm mt-1" style={{ color: 'var(--ink-soft)' }}>Ikke lagret ennå.</p>
+          )}
+        </section>
+      )}
+
+      <section className="wine-block">
+        <div className="wine-block__head">
+          <h2>Druer</h2>
+          {!isEditingDruer && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => {
+                const existing = (wine.grape_composition || []).map((g) => ({
+                  grape_variety: g.grape_variety,
+                  percentage: g.percentage,
+                }))
+                setGrapes(existing.length ? existing : [{ grape_variety: '', percentage: 0 }])
+                setGrapeFormKey((k) => k + 1)
+                setIsEditingDruer(true)
+              }}
+            >
+              {wine.grape_composition?.length ? 'Rediger' : 'Legg til'}
+            </button>
+          )}
+        </div>
+        {isEditingDruer ? (
+          <div className="space-y-3">
+            <GrapeCompositionInput
+              key={`grapes-${grapeFormKey}`}
+              value={grapes}
+              onChange={setGrapes}
+              disabled={isSaving}
+              showHeading={false}
+            />
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn--primary" onClick={handleSaveDruer} disabled={isSaving}>
+                {isSaving ? 'Lagrer…' : 'Lagre'}
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => {
+                  setGrapes(
+                    (wine.grape_composition || []).map((g) => ({
+                      grape_variety: g.grape_variety,
+                      percentage: g.percentage,
+                    }))
+                  )
+                  setIsEditingDruer(false)
+                }}
+                disabled={isSaving}
+              >
+                Avbryt
+              </button>
+            </div>
+          </div>
+        ) : wine.grape_composition && wine.grape_composition.length > 0 ? (
+          <div>
+            {wine.grape_composition.map((gc) => (
+              <div key={gc.id} className="wine-grape-row">
+                <span>{gc.grape_variety}</span>
+                <span className="wine-grape-row__pct">{gc.percentage}%</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="wine-block__summary wine-block__summary--muted">Ingen druer registrert</p>
+        )}
+      </section>
 
       {showInventoryTracking && (
         <section className="wine-block">
           <div className="wine-block__head">
             <h2>Vinmonopolet</h2>
           </div>
-          <p className="text-sm" style={{ color: 'var(--ink-soft)', marginBottom: '0.75rem' }}>
+          <p className="wine-block__hint">
             Skriv varenummeret eller strekkoden fra flasken. Se over feltene og lagre.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="wine-lookup">
             <input
               className="field-control"
-              style={{ maxWidth: '16rem' }}
               value={lookupCode}
               onChange={(e) => setLookupCode(e.target.value)}
               placeholder="Varenummer eller strekkode"
@@ -450,10 +687,10 @@ export default function WineInformationDisplay({
             </button>
           </div>
           {lookupMessage && (
-            <p className="text-sm mt-2" style={{ color: 'var(--ink-soft)' }}>{lookupMessage}</p>
+            <p className="text-sm mt-1" style={{ color: 'var(--ink-soft)' }}>{lookupMessage}</p>
           )}
           {lookupError && (
-            <p className="text-sm mt-2" style={{ color: 'var(--danger)' }}>{lookupError}</p>
+            <p className="text-sm mt-1" style={{ color: 'var(--danger)' }}>{lookupError}</p>
           )}
         </section>
       )}
@@ -469,7 +706,7 @@ export default function WineInformationDisplay({
         </div>
 
         {isEditingOm ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div className="wine-fields">
               <div>
                 <label className="wine-field__label">Navn</label>
@@ -577,302 +814,42 @@ export default function WineInformationDisplay({
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="wine-fields">
-              <div>
-                <span className="wine-field__label">Navn</span>
-                <p className="wine-field__value">{wine.name}</p>
-              </div>
-              <div>
-                <span className="wine-field__label">Produsent</span>
-                <p className="wine-field__value">{wine.producer || '—'}</p>
-              </div>
-              <div>
-                <span className="wine-field__label">Årgang</span>
-                <p className="wine-field__value">{wine.vintage ?? '—'}</p>
-              </div>
-              <div>
-                <span className="wine-field__label">Type</span>
-                <p className="wine-field__value">{wine.type || '—'}</p>
-              </div>
-              <div>
-                <span className="wine-field__label">Kjøpspris</span>
-                <p className="wine-field__value">{formatPrice(wine.purchase_price)}</p>
-              </div>
+          <div className="wine-fields wine-fields--compact">
+            <div>
+              <span className="wine-field__label">Navn</span>
+              <p className="wine-field__value">{wine.name}</p>
             </div>
-            <div className="wine-fields wine-fields--3">
-              <div>
-                <span className="wine-field__label">Land</span>
-                <p className="wine-field__value">{wine.country || '—'}</p>
-              </div>
-              <div>
-                <span className="wine-field__label">Distrikt</span>
-                <p className="wine-field__value">{wine.district || '—'}</p>
-              </div>
-              <div>
-                <span className="wine-field__label">Underdistrikt</span>
-                <p className="wine-field__value">{wine.subdistrict || '—'}</p>
-              </div>
+            <div>
+              <span className="wine-field__label">Produsent</span>
+              <p className="wine-field__value">{wine.producer || '—'}</p>
+            </div>
+            <div>
+              <span className="wine-field__label">Årgang</span>
+              <p className="wine-field__value">{wine.vintage ?? '—'}</p>
+            </div>
+            <div>
+              <span className="wine-field__label">Type</span>
+              <p className="wine-field__value">{wine.type || '—'}</p>
+            </div>
+            <div>
+              <span className="wine-field__label">Kjøpspris</span>
+              <p className="wine-field__value">{formatPrice(wine.purchase_price)}</p>
+            </div>
+            <div>
+              <span className="wine-field__label">Land</span>
+              <p className="wine-field__value">{wine.country || '—'}</p>
+            </div>
+            <div>
+              <span className="wine-field__label">Distrikt</span>
+              <p className="wine-field__value">{wine.district || '—'}</p>
+            </div>
+            <div>
+              <span className="wine-field__label">Underdistrikt</span>
+              <p className="wine-field__value">{wine.subdistrict || '—'}</p>
             </div>
           </div>
         )}
       </section>
-
-      <section className="wine-block">
-        <div className="wine-block__head">
-          <h2>Drikkevindu</h2>
-          {!isEditingDrinkingWindow && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--small"
-              onClick={() => setIsEditingDrinkingWindow(true)}
-            >
-              {wine.drink_after_date || wine.drink_before_date ? 'Rediger' : 'Legg til'}
-            </button>
-          )}
-        </div>
-        {isEditingDrinkingWindow ? (
-          <div className="space-y-4">
-            <div className="wine-fields">
-              <div>
-                <label className="wine-field__label">Drikk etter</label>
-                <Input type="date" value={drinkAfterDate} onChange={(e) => setDrinkAfterDate(e.target.value)} />
-              </div>
-              <div>
-                <label className="wine-field__label">Drikk før</label>
-                <Input type="date" value={drinkBeforeDate} onChange={(e) => setDrinkBeforeDate(e.target.value)} />
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn--primary" onClick={handleSaveDrinkingWindow} disabled={isSaving}>
-                {isSaving ? 'Lagrer…' : 'Lagre'}
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  setDrinkAfterDate(wine.drink_after_date || '')
-                  setDrinkBeforeDate(wine.drink_before_date || '')
-                  setIsEditingDrinkingWindow(false)
-                }}
-                disabled={isSaving}
-              >
-                Avbryt
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <span className="wine-field__label">Anbefalt periode</span>
-            <p className="wine-field__value">{formatDrinkingWindow(wine.drink_after_date, wine.drink_before_date)}</p>
-          </div>
-        )}
-      </section>
-
-      <section className="wine-block">
-        <div className="wine-block__head">
-          <h2>Druer</h2>
-          {!isEditingDruer && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--small"
-              onClick={() => {
-                const existing = (wine.grape_composition || []).map((g) => ({
-                  grape_variety: g.grape_variety,
-                  percentage: g.percentage,
-                }))
-                setGrapes(existing.length ? existing : [{ grape_variety: '', percentage: 0 }])
-                setGrapeFormKey((k) => k + 1)
-                setIsEditingDruer(true)
-              }}
-            >
-              {wine.grape_composition?.length ? 'Rediger' : 'Legg til'}
-            </button>
-          )}
-        </div>
-        {isEditingDruer ? (
-          <div className="space-y-4">
-            <GrapeCompositionInput
-              key={`grapes-${grapeFormKey}`}
-              value={grapes}
-              onChange={setGrapes}
-              disabled={isSaving}
-              showHeading={false}
-            />
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn--primary" onClick={handleSaveDruer} disabled={isSaving}>
-                {isSaving ? 'Lagrer…' : 'Lagre'}
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  setGrapes(
-                    (wine.grape_composition || []).map((g) => ({
-                      grape_variety: g.grape_variety,
-                      percentage: g.percentage,
-                    }))
-                  )
-                  setIsEditingDruer(false)
-                }}
-                disabled={isSaving}
-              >
-                Avbryt
-              </button>
-            </div>
-          </div>
-        ) : wine.grape_composition && wine.grape_composition.length > 0 ? (
-          <div>
-            {wine.grape_composition.map((gc) => (
-              <div key={gc.id} className="wine-grape-row">
-                <span>{gc.grape_variety}</span>
-                <span className="wine-grape-row__pct">{gc.percentage}%</span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="empty-state" style={{ padding: 0 }}>
-            Ingen druer registrert
-          </p>
-        )}
-      </section>
-
-      <section className="wine-block">
-        <div className="wine-block__head">
-          <h2>Vurdering</h2>
-          {!isEditingVurdering && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--small"
-              onClick={() => {
-                setTasteDice(wine.taste_dice ?? null)
-                setTasteVerdict((wine.taste_verdict as TasteVerdict) || '')
-                setIsEditingVurdering(true)
-              }}
-            >
-              {wine.taste_dice != null || wine.taste_verdict ? 'Rediger' : 'Legg til'}
-            </button>
-          )}
-        </div>
-        {isEditingVurdering ? (
-          <div className="space-y-4">
-            <div>
-              <span className="wine-field__label">Terningkast</span>
-              <div className="taste-dice" role="group" aria-label="Terningkast">
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    className={`taste-dice__btn ${tasteDice === n ? 'is-active' : ''}`}
-                    onClick={() => setTasteDice(n)}
-                    disabled={isSaving}
-                  >
-                    {n}
-                  </button>
-                ))}
-                {tasteDice != null && (
-                  <button
-                    type="button"
-                    className="btn btn--ghost btn--small"
-                    onClick={() => setTasteDice(null)}
-                    disabled={isSaving}
-                  >
-                    Fjern
-                  </button>
-                )}
-              </div>
-            </div>
-            <div>
-              <span className="wine-field__label">Konklusjon</span>
-              <div className="taste-verdicts" role="group" aria-label="Smaksvurdering">
-                {TASTE_VERDICTS.map((v) => (
-                  <button
-                    key={v.value}
-                    type="button"
-                    className={`taste-verdict ${tasteVerdict === v.value ? 'is-active' : ''}`}
-                    onClick={() => setTasteVerdict(v.value)}
-                    disabled={isSaving}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </div>
-              {tasteVerdict && (
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--small mt-2"
-                  onClick={() => setTasteVerdict('')}
-                  disabled={isSaving}
-                >
-                  Fjern konklusjon
-                </button>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn--primary" onClick={handleSaveVurdering} disabled={isSaving}>
-                {isSaving ? 'Lagrer…' : 'Lagre'}
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  setTasteDice(wine.taste_dice ?? null)
-                  setTasteVerdict((wine.taste_verdict as TasteVerdict) || '')
-                  setIsEditingVurdering(false)
-                }}
-                disabled={isSaving}
-              >
-                Avbryt
-              </button>
-            </div>
-          </div>
-        ) : wine.taste_dice != null || wine.taste_verdict ? (
-          <div className="wine-fields">
-            <div>
-              <span className="wine-field__label">Terningkast</span>
-              <p className="wine-field__value">{formatTasteDice(wine.taste_dice)}</p>
-            </div>
-            <div>
-              <span className="wine-field__label">Konklusjon</span>
-              <p className="wine-field__value">{tasteVerdictLabel(wine.taste_verdict)}</p>
-            </div>
-          </div>
-        ) : (
-          <p className="empty-state" style={{ padding: 0 }}>
-            Ingen vurdering ennå
-          </p>
-        )}
-      </section>
-
-      {showInventoryTracking && (
-        <section className="wine-block">
-          <div className="wine-block__head">
-            <h2>Passer til</h2>
-          </div>
-          <p className="wine-field__value">
-            {(pendingFood && pendingFood.length > 0
-              ? pendingFood
-              : wine.food_pairings
-            )?.map((food) => food.name).join(', ') || 'Ingen matparing lagret.'}
-          </p>
-          {pendingFood && pendingFood.length > 0 && (
-            <p className="text-sm mt-2" style={{ color: 'var(--ink-soft)' }}>Ikke lagret ennå.</p>
-          )}
-        </section>
-      )}
-
-      {showInventoryTracking && (
-        <section className="wine-block">
-          <div className="wine-block__head">
-            <h2>Beholdning</h2>
-          </div>
-          <InventoryTrackingSystemView
-            wineId={wine.id}
-            initialQuantity={wine.quantity ?? 0}
-            onQuantityUpdate={onQuantityUpdate}
-          />
-        </section>
-      )}
 
       {showInventoryTracking && (
         <section className="wine-block">

@@ -33,13 +33,13 @@ export default function WineDetailView() {
   if (!data) return <div className="empty-state">Ingen vindata tilgjengelig</div>
 
   return (
-    <div className="section space-y-4">
-      <div className="text-sm" style={{ color: 'var(--ink-soft)' }}>
+    <div className="wine-detail-page">
+      <div className="wine-detail-page__back">
         <Link to="/samling" style={{ textDecoration: 'none' }}>← Tilbake til samlingen</Link>
       </div>
-      
-      <WineInformationDisplay 
-        wine={data} 
+
+      <WineInformationDisplay
+        wine={data}
         onQuantityUpdate={handleQuantityUpdate}
         onWineUpdate={handleWineUpdate}
         showInventoryTracking={true}
