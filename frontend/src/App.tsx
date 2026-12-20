@@ -10,6 +10,7 @@ export default function App() {
   const isDrinkingWindow = location.pathname === '/drikkevindu'
   const isEmpty = location.pathname === '/tomme'
   const isAuthPage = location.pathname === '/innlogging'
+  const isWineDetail = location.pathname.startsWith('/wines/')
 
   const handleLogout = () => {
     logout()
@@ -17,7 +18,7 @@ export default function App() {
   }
 
   return (
-    <div className="page-shell">
+    <div className={isWineDetail ? 'page-shell page-shell--compact' : 'page-shell'}>
       <header className="site-header">
         <div className="site-header__inner">
           <Link to="/" className="brand">
@@ -47,7 +48,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="site-main">
+      <main className={isWineDetail ? 'site-main site-main--compact' : 'site-main'}>
         {isHome && isAuthenticated && (
           <section className="hero">
             <h1 className="hero__title">Vin</h1>
