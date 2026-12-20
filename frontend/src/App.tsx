@@ -53,7 +53,7 @@ export default function App() {
           <section className="hero">
             <h1 className="hero__title">Vin</h1>
             <p className="hero__brand">
-              Vin av <span className="hero__brand-name">Owen Labs</span>
+              av <span className="hero__brand-name">Owen Labs</span>
             </p>
             <p className="hero__lede">
               Hold orden på vinsamlingen — drikkevindu, beholdning og smaksnotater på ett sted.
