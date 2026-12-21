@@ -20,7 +20,7 @@ Preconditions:
 - The browser is signed in as `vin-verify`.
 - The API process can reach Vinmonopolet and has `VINMONOPOLET_API_KEY`.
 
-- **Open the form.** Go to `$UI_BASE/legg-til`. The heading `Skann kode` is visible.
+- **Open the form.** Go to `$UI_BASE/legg-til`. The heading `Skann` is visible, with `Skann kode` and `Skann etikett` as the two choices.
 - **Type the code.** Fill `Kode på flasken` with `21159501`. Choose `Hent fra Vinmonopolet`.
 - **See the fields.** `Navn` becomes `La Dame de Montrose 2023`, `Type` becomes `Red`, and the text `Passer til Storfe, Storvilt, Svin` is visible.
 - **Quantity stays 1.** `Antall` remains `1` unless the person changes it. Saving is the `legg-til-vin` journey.
@@ -28,5 +28,5 @@ Preconditions:
 
 ## Gotchas
 
-- Do not open `Ta bilde av koden` in this harness. The isolated browser has no camera. Typing the code is the path this file drives.
+- Do not open `Skann kode` in this harness. The isolated browser has no camera. Typing the code is the path this file drives.
 - A name, producer, and vintage already on the form are not enough to find the bottle. The field needs a product number, a barcode, or a Vinmonopolet URL.

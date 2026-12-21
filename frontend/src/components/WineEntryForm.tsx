@@ -113,18 +113,29 @@ export default function WineEntryForm() {
         )}
       </div>
 
-      <BarcodeScanInput onFound={applySuggestion} disabled={loading} />
-      {Array.isArray(prefill.food_pairings) && prefill.food_pairings.length > 0 && (
-        <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
-          Passer til {prefill.food_pairings.map((food: { name: string }) => food.name).join(', ')}
-        </p>
-      )}
+      <div className="band scan-section">
+        <div className="section__head">
+          <h2>Skann</h2>
+          <p>Velg ett av alternativene.</p>
+        </div>
 
-      <LabelScanInput
-        onExtracted={applySuggestion}
-        onImageChange={setLabelImage}
-        disabled={loading}
-      />
+        <BarcodeScanInput onFound={applySuggestion} disabled={loading} />
+        {Array.isArray(prefill.food_pairings) && prefill.food_pairings.length > 0 && (
+          <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
+            Passer til {prefill.food_pairings.map((food: { name: string }) => food.name).join(', ')}
+          </p>
+        )}
+
+        <div className="scan-or" role="separator">
+          eller
+        </div>
+
+        <LabelScanInput
+          onExtracted={applySuggestion}
+          onImageChange={setLabelImage}
+          disabled={loading}
+        />
+      </div>
 
       <div className="band">
         <div className="section__head">
