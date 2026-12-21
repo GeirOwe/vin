@@ -28,5 +28,5 @@ Preconditions:
 
 ## Gotchas
 
-- Do not open `Skann kode` in this harness. The isolated browser has no camera. Typing the code is the path this file drives.
+- The isolated browser has no camera. Choosing `Skann kode` shows a camera error and the fallback `Ta bilde av strekkoden`. Typing the code is the path this file drives.
 - A name, producer, and vintage already on the form are not enough to find the bottle. The field needs a product number, a barcode, or a Vinmonopolet URL.

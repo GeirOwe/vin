@@ -36,6 +36,7 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notes, setNotes] = useState<string | null>(null)
+  const [photoFallback, setPhotoFallback] = useState(false)
 
   const releaseCamera = () => {
     try {
@@ -94,11 +95,18 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
     void lookupRef.current(value)
   }
 
+  const failCamera = (message: string) => {
+    stopCamera()
+    setError(message)
+    setPhotoFallback(true)
+  }
+
   const startCamera = async () => {
     setError(null)
     setNotes(null)
+    setPhotoFallback(false)
     if (!navigator.mediaDevices?.getUserMedia) {
-      photoRef.current?.click()
+      failCamera('Kameraet er ikke tilgjengelig. Ta bilde av strekkoden, eller skriv varenummeret.')
       return
     }
     setStarting(true)
@@ -110,10 +118,14 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
       streamRef.current = stream
       setScanning(true)
     } catch {
-      photoRef.current?.click()
+      failCamera('Kameraet ble ikke åpnet. Ta bilde av strekkoden, eller skriv varenummeret.')
     } finally {
       setStarting(false)
     }
+  }
+
+  const takePhotoOfCode = () => {
+    photoRef.current?.click()
   }
 
   useEffect(() => {
@@ -182,9 +194,7 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
           else cancelDecode = () => controls.stop()
         } catch {
           if (stopped) return
-          setError('Klarte ikke å lese kameraet. Ta bilde av strekkoden, eller skriv varenummeret.')
-          stopCamera()
-          photoRef.current?.click()
+          failCamera('Klarte ikke å lese kameraet. Ta bilde av strekkoden, eller skriv varenummeret.')
         }
       })()
     }
@@ -227,7 +237,12 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy} onClick={() => void startCamera()} className="btn btn--primary btn--small">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void startCamera()}
+          className={`btn btn--small ${photoFallback ? 'btn--ghost' : 'btn--primary'}`}
+        >
           {starting ? 'Åpner kamera…' : 'Skann kode'}
         </button>
         {scanning && (
@@ -235,7 +250,20 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
             Stopp
           </button>
         )}
+        {photoFallback && (
+          <button
+            type="button"
+            disabled={disabled || loading}
+            onClick={takePhotoOfCode}
+            className="btn btn--primary btn--small"
+          >
+            Ta bilde av strekkoden
+          </button>
+        )}
       </div>
+
+      {error && <div className="text-sm" style={{ color: 'var(--danger)' }}>{error}</div>}
+      {notes && !error && <div className="text-sm" style={{ color: 'var(--ink-soft)' }}>{notes}</div>}
 
       <input
         ref={photoRef}
@@ -290,9 +318,6 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
       >
         {loading ? 'Henter…' : 'Hent fra Vinmonopolet'}
       </button>
-
-      {error && <div className="text-sm" style={{ color: 'var(--danger)' }}>{error}</div>}
-      {notes && !error && <div className="text-sm" style={{ color: 'var(--ink-soft)' }}>{notes}</div>}
     </div>
   )
 }
