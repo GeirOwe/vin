@@ -21,7 +21,6 @@ type Props = {
 }
 
 export function LabelScanInput({ onExtracted, onImageChange, disabled }: Props) {
-  const fileRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -85,11 +84,11 @@ export function LabelScanInput({ onExtracted, onImageChange, disabled }: Props) 
   }
 
   return (
-    <div className="band space-y-3">
+    <div className="scan-choice space-y-3">
       <div>
-        <h2 className="page-title" style={{ fontSize: '1.5rem' }}>Skann etikett</h2>
+        <h3 className="scan-choice__title">Skann etikett</h3>
         <p className="text-sm mt-1" style={{ color: 'var(--ink-soft)' }}>
-          Ta bilde eller last opp etikettsbilde. Bildet lagres med vinen, og Grok kan fylle ut skjemaet.
+          Ta bilde av etikett. Bildet lagres med vinen, og Grok kan fylle ut skjemaet.
         </p>
       </div>
 
@@ -98,23 +97,15 @@ export function LabelScanInput({ onExtracted, onImageChange, disabled }: Props) 
           type="button"
           disabled={disabled || loading}
           onClick={() => cameraRef.current?.click()}
-          className="btn btn--ghost btn--small"
+          className="btn btn--primary btn--small"
         >
           Ta bilde
         </button>
         <button
           type="button"
-          disabled={disabled || loading}
-          onClick={() => fileRef.current?.click()}
-          className="btn btn--ghost btn--small"
-        >
-          Last opp bilde
-        </button>
-        <button
-          type="button"
           disabled={disabled || loading || !selectedFile}
           onClick={analyze}
-          className="btn btn--primary btn--small"
+          className="btn btn--ghost btn--small"
         >
           {loading ? 'Leser etikett…' : 'Fyll skjema fra etikett'}
         </button>
@@ -125,13 +116,6 @@ export function LabelScanInput({ onExtracted, onImageChange, disabled }: Props) 
         type="file"
         accept="image/*"
         capture="environment"
-        className="hidden"
-        onChange={(e) => onFileChosen(e.target.files?.[0] ?? null)}
-      />
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/*"
         className="hidden"
         onChange={(e) => onFileChosen(e.target.files?.[0] ?? null)}
       />

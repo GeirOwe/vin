@@ -98,7 +98,7 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
     setError(null)
     setNotes(null)
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError('Denne nettleseren kan ikke åpne kameraet. Ta bilde av koden, eller skriv varenummeret.')
+      photoRef.current?.click()
       return
     }
     setStarting(true)
@@ -110,7 +110,7 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
       streamRef.current = stream
       setScanning(true)
     } catch {
-      setError('Fikk ikke tilgang til kameraet. Ta bilde av koden, eller skriv varenummeret.')
+      photoRef.current?.click()
     } finally {
       setStarting(false)
     }
@@ -182,8 +182,9 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
           else cancelDecode = () => controls.stop()
         } catch {
           if (stopped) return
-          setError('Klarte ikke å lese kameraet. Ta bilde av koden, eller skriv varenummeret.')
+          setError('Klarte ikke å lese kameraet. Ta bilde av strekkoden, eller skriv varenummeret.')
           stopCamera()
+          photoRef.current?.click()
         }
       })()
     }
@@ -217,25 +218,17 @@ export function BarcodeScanInput({ onFound, disabled }: Props) {
   const busy = disabled || loading || scanning || starting
 
   return (
-    <div className="band space-y-3">
+    <div className="scan-choice space-y-3">
       <div>
-        <h2 className="page-title" style={{ fontSize: '1.5rem' }}>Skann kode</h2>
+        <h3 className="scan-choice__title">Skann kode</h3>
         <p className="text-sm mt-1" style={{ color: 'var(--ink-soft)' }}>
-          Skann QR-koden eller strekkoden, eller ta et bilde av den. Du kan også skrive varenummeret.
+          Ta bilde av strekkoden.
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => void startCamera()} className="btn btn--primary btn--small">
           {starting ? 'Åpner kamera…' : 'Skann kode'}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => photoRef.current?.click()}
-          className="btn btn--ghost btn--small"
-        >
-          Ta bilde av koden
         </button>
         {scanning && (
           <button type="button" onClick={stopCamera} className="btn btn--ghost btn--small">
