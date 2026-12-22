@@ -7,17 +7,17 @@ type FilterTab = 'ready_to_drink' | 'approaching_deadline' | 'not_ready'
 const filterTabs: { key: FilterTab; label: string; description: string }[] = [
   {
     key: 'ready_to_drink',
-    label: 'Klar til å drikke',
+    label: 'Klar',
     description: 'Viner i optimalt drikkevindu nå',
   },
   {
     key: 'approaching_deadline',
-    label: 'Nærmer seg frist',
+    label: 'Drikk nå',
     description: 'Viner som bør drikkes innen 30 dager',
   },
   {
     key: 'not_ready',
-    label: 'Ikke klar',
+    label: 'Vent',
     description: 'Viner som trenger mer tid før topp',
   },
 ]

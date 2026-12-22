@@ -22,9 +22,9 @@ Preconditions:
 - The seeded wines have no drink-after or drink-before dates. Each tab is therefore an empty state unless this journey first creates a wine with those dates through `legg-til-vin`. If those dates were not created, record the empty state and the missing dates in Gotchas. Do not treat the empty state as proof that a dated wine was classified.
 
 - **Open the screen.** Go to `$UI_BASE/drikkevindu`. The heading is `Drikkevindu`.
-- **Ready.** The tab `Klar til å drikke` is selected. Record the list or the empty text.
-- **Approaching.** Choose `Nærmer seg frist`. Record the list or the empty text.
-- **Not ready.** Choose `Ikke klar`. Record the list or the empty text.
+- **Ready.** The tab `Klar` is selected. Record the list or the empty text.
+- **Approaching.** Choose `Drikk nå`. Record the list or the empty text.
+- **Not ready.** Choose `Vent`. Record the list or the empty text.
 - **Proof.** Save one snapshot per tab under `$EVIDENCE_DIR/drikkevindu/`.
 
 ## Gotchas
