@@ -1,6 +1,6 @@
 ---
 name: verify-vin
-description: "Drive the Vin cellar app in an isolated browser session and prove a user-facing change. Use when a change touches the React UI, login, account admin at /drift, the wine collection, food pairing, add wine, a bottle code, an existing-wine refresh, delete, drinking window, or empty bottles, and the proof has to be what a user sees."
+description: "Drive the Vin cellar app in an isolated browser session and prove a user-facing change. Use when a change touches the React UI, login, account admin at /drift, the wine collection, wine detail, food pairing, add wine, a bottle code, an existing-wine refresh, delete, drinking window, take-out, or empty bottles, and the proof has to be what a user sees."
 ---
 
 # Verify Vin
@@ -56,6 +56,10 @@ Search waits 300ms after the last key before the list updates. Wait for the head
 The search box accessible name is `Søk på navn eller produsent`. That name comes from the placeholder. There is no separate label.
 
 Wine type sent to the API must be `Red`, `White`, `Rose`, `Sparkling`, `Dessert`, or `Fortified`. The placeholder shows Norwegian words. Those words fail create.
+
+The add form also has a `Vintype` select used only for drinking-window suggestions. Fill the `Type` text box, not `Vintype`.
+
+Pages use a short rise animation that starts fully transparent. Wait until the heading and result text are fully visible before the screenshot. A screenshot taken during that animation looks blank even when the ARIA snapshot is complete.
 
 ## Evidence
 
