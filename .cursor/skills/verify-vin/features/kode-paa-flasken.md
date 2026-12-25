@@ -28,5 +28,7 @@ Preconditions:
 
 ## Gotchas
 
-- The isolated browser has no camera. Choosing `Skann kode` shows a camera error and the fallback `Ta bilde av strekkoden`. Typing the code is the path this file drives.
+- The isolated browser has no camera. Choosing `Skann kode` shows `Kameraet ble ikke åpnet. Ta bilde av strekkoden, eller skriv varenummeret.` and the fallback `Ta bilde av strekkoden`. Typing the code is the path this file drives.
 - A name, producer, and vintage already on the form are not enough to find the bottle. The field needs a product number, a barcode, or a Vinmonopolet URL.
+- Without `VINMONOPOLET_API_KEY`, lookup shows `VINMONOPOLET_API_KEY er ikke satt.` and the form fields stay empty. Record that missing key. Do not treat the empty form as a filled lookup.
+- The filled name, type, and `Passer til` line come from the live Vinmonopolet response for `21159501`.

@@ -27,4 +27,4 @@ Preconditions:
 
 ## Gotchas
 
-- Creating a quantity of 0 from Legg til is rejected by the form. This journey does not invent a zero-quantity bottle. Without one, the empty sentence is the proof, and a journey that needed a listed empty bottle reports that the seed has none.
+- Typing `0` in Legg til shows `Antall må være større enn null` and keeps the last valid quantity, so this journey does not invent a zero-quantity bottle from that form. Reduce quantity on the wine page with `-` and `Lagre` when a listed empty bottle is needed. Without one, the empty sentence is the proof.

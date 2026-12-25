@@ -39,3 +39,4 @@ This directory is the maintained source for verifying what a person can do in Vi
 - [Kode på flasken](./kode-paa-flasken.md) covers typing a product number into the add form.
 - [Oppdater fra Vinmonopolet](./oppdater-fra-vinmonopolet.md) covers fetching a code onto an existing wine and saving it.
 - [Slett vin](./slett-vin.md) covers deleting a wine that still has bottles.
+- [Vindetalj](./vin-detalj.md) covers opening a wine and the sections on its page.

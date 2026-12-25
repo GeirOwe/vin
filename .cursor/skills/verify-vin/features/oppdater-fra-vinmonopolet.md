@@ -33,3 +33,5 @@ Preconditions:
 
 - The save that keeps the fetched fields is `Lagre` in the `Om` section.
 - A wine name and producer are not enough for this fetch. The field needs a product number or a barcode.
+- Without `VINMONOPOLET_API_KEY`, fetch shows `VINMONOPOLET_API_KEY er ikke satt.` and the heading stays the current wine name. Record that missing key. The empty-code error can still be proven.
+- A successful fetch opens `Om` for edit and hides the hero heading until save.

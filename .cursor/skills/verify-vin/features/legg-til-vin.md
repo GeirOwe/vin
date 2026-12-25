@@ -35,6 +35,7 @@ Preconditions:
 - The details block does not send name, type, and producer until all three are non-empty. Wait for that before judging a failed save.
 - `Type` must be the English value `Red`, `White`, `Rose`, `Sparkling`, `Dessert`, or `Fortified`. `Rød` fails create.
 - The stored rosé type is the English word `Rose`. Typed `Rosé` fails create, the same way `Rød` does.
-- `Antall` must be a whole number greater than 0, or the wine is stored and then hidden from Samling.
+- Typing `0` in `Antall` shows `Antall må være større enn null` and does not replace the last valid quantity. `Opprett vin` still saves that last valid quantity, usually `1`. The wine is not stored as a hidden zero-quantity bottle from this form.
+- The add form also shows `Vintype` under `Forslag`. That select is not the wine `Type` field.
 - The form does not navigate away after save.
 - The header has no `Legg til` link.
